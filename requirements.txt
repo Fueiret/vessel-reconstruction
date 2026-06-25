@@ -1,0 +1,7 @@
+ipykernel
+matplotlib
+numpy
+scipy
+pyvista[jupyter]
+scikit-learn
+snakeviz
