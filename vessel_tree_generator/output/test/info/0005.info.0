@@ -1,0 +1,24 @@
+{
+  "spline_index": 5,
+  "tree_type": [
+    "RCA"
+  ],
+  "num_centerline_points": 200,
+  "theta_array": [],
+  "phi_array": [],
+  "main_vessel": {
+    "num_stenoses": 1,
+    "stenosis_severity": [
+      0.4249163832342317
+    ],
+    "stenosis_position": [
+      75
+    ],
+    "num_stenosis_points": [
+      38
+    ],
+    "max_radius": 2.4949873912694827,
+    "min_radius": 0.8667987937780324,
+    "branch_point": null
+  }
+}

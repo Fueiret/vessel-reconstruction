@@ -15,7 +15,7 @@ class Camera:
         self.R = np.array(rotation)
         self.t = np.array(translation)
         self.P = np.array(projection_matrix)
-        
+
         self._get_center()
 
         self.P_pseudo_inv = np.linalg.pinv(self.P)
@@ -40,7 +40,7 @@ class Camera:
     def get_ray_to_point(self, point: Union[np.ndarray, List[float], Tuple[float, float], Point]) -> Optional[Tuple[np.ndarray, np.ndarray]]:
         point = point.coords if isinstance(point, Point) else np.array(point)
         ray_direction = None
-        
+
         u, v = point[0], point[1]
         point_homo = np.array([u, v, 1.0])
 

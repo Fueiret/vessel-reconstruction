@@ -8,13 +8,13 @@ class Line:
     A: float
     B: float
     C: float
-    
+
     def __init__(self, A: float, B: float, C: float):
         norm = np.sqrt(A**2 + B**2)
 
         if norm < 1e-9:
             raise ValueError
-        
+
         self.A, self.B, self.C = A / norm, B / norm, C / norm
 
     def get_parameters(self) -> Tuple[float, float, float]:
@@ -23,7 +23,7 @@ class Line:
     @classmethod
     def find_from_points(cls, point1: Union[np.ndarray, List[float], Tuple[float, float], Point],
                               point2: Union[np.ndarray, List[float], Tuple[float, float], Point]) -> "Line":
-        
+
         point1 = point1.coords if isinstance(point1, Point) else np.array(point1)
         point2 = point2.coords if isinstance(point2, Point) else np.array(point2)
 
@@ -52,5 +52,5 @@ class Line:
         point_homo = np.array([pt[0], pt[1], 1.0])
 
         line_vector = F @ point_homo
-        
+
         return cls(line_vector[0], line_vector[1], line_vector[2])

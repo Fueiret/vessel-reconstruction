@@ -2,6 +2,7 @@ import numpy as np
 import scipy.linalg as la
 from scipy.linalg import solve
 from typing import List, Optional, Dict, Any
+import pyvista as pv
 
 from .point import Point
 from .line import Line
@@ -10,6 +11,9 @@ from .vessel_scene import VesselScene
 from .vessel_centerline import Vessel2DCenterline, Vessel3DCenterline
 from .point_matcher import BasePointMatcher, GreedyMatcher, CrossValidationMatcher
 from .correspondence_filter import RANSACFilter
+from .vessel_cross_section_builder import VesselCrossSectionBuilder
+from .vessel_mesh_reconstructor import VesselMeshReconstructor
+
 
 # to compute correspondences points at both ends
 def _run_matching_worker(matcher_instance, t_start: float, t_end: float) -> np.ndarray:
@@ -44,6 +48,11 @@ class VesselReconstructionEngine:
         else:
             print("Unknown Point Matcher, using Greedy algorithm")
             self.matcher = GreedyMatcher(self.scene, self.F_tensor, self.id_to_idx)
+
+        self.alpha = 0.2
+        # num_segments = 
+        # self.cross_section_builder = VesselCrossSectionBuilder(num_segments=num_segments, alpha=alpha)
+        self.mesh_reconstructor = VesselMeshReconstructor()
 
         # TODO: add choose filtering method like as matcher
 
@@ -156,8 +165,12 @@ class VesselReconstructionEngine:
             return correspondences
 
         if filtering_method == "RANSAC":
-            vessel_filter = RANSACFilter(poly_degree=3, max_trials=200, threshold_px=4.0)
-            return vessel_filter.filter(correspondences, main_cam_idx)
+            vessel_filter = RANSACFilter(poly_degree=3, max_trials=200)
+            return vessel_filter.filter(
+                    correspondences=correspondences,
+                    main_cam_idx=main_cam_idx,
+                    threshold_px=4.0
+                )
         else:
             print("Unknown filtering method")
             raise ValueError(f"Unknown filtering method: {filtering_method}")
@@ -175,5 +188,10 @@ class VesselReconstructionEngine:
 
         return Vessel3DCenterline(vessel_3d_centerpoint, len(vessel_3d_centerpoint))
 
-    def generate_mesh(self, centerline: Vessel3DCenterline, default_cross_section_radius: float = 1.5):
-        pass
+    def reconstruct_mesh(self, centerline_3d: Vessel3DCenterline, close_caps: bool = False) -> pv.PolyData:
+        cross_section_builder = VesselCrossSectionBuilder(num_segments=32, alpha=self.alpha)
+        cross_sections = cross_section_builder.build_cross_sections(centerline_3d, self.scene)
+
+        mesh = self.mesh_reconstructor.create_tube_mesh(cross_sections, close_caps=close_caps)
+
+        return mesh

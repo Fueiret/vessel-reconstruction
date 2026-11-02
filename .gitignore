@@ -158,3 +158,5 @@ venv.bak/
 
 # Special for this projects
 backup/
+
+*.zip

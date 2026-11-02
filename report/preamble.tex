@@ -1,0 +1,160 @@
+% ==============================================================================
+% 1. ОСНОВНЫЕ НАСТРОЙКИ ДОКУМЕНТА И КОДИРОВКИ
+% ==============================================================================
+\documentclass[a4paper, 12pt]{extarticle} 
+
+\usepackage[utf8]{inputenc}
+\usepackage[T2A]{fontenc}
+\usepackage[english,russian]{babel}
+
+% ==============================================================================
+% 2. ГЕОМЕТРИЯ СТРАНИЦЫ И ИНТЕРВАЛЫ
+% ==============================================================================
+\usepackage[left=30mm, top=20mm, right=15mm, bottom=20mm, nohead, nofoot]{geometry}
+\usepackage{setspace}
+\usepackage{etoolbox}
+\onehalfspacing % Полуторный интервал
+
+\usepackage{indentfirst} % Красная строка для первого абзаца в секции
+\setlength{\parindent}{1.25cm} % Величина абзацного отступа
+
+% Включаем отступ после \subsection
+\makeatletter
+\patchcmd{\@startsection}{\@afterindentfalse}{\@afterindenttrue}{}{}
+\makeatother
+
+% ==============================================================================
+% 3. МАТЕМАТИКА, ШРИФТЫ И ГРАФИКА
+% ==============================================================================
+\usepackage{amsmath, amsfonts, amssymb, gensymb}
+\usepackage{graphicx}
+\usepackage{subcaption} % Для составных рисунков (1a, 1b)
+\usepackage{svg}        % Для работы с SVG
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\newcommand{\lr}[1]{\left( {#1} \right)}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% ==============================================================================
+% 4. НАСТРОЙКА ЗАГОЛОВКОВ (titlesec)
+% ==============================================================================
+\usepackage{titlesec}
+
+\titleformat{\section}
+{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{1.25cm}{3.5ex}{2.3ex}
+
+\titleformat{\subsection}
+{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{1.25cm}{2.5ex}{1.5ex}
+
+\titleformat{\subsubsection}
+{\normalfont\large\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{1.25cm}{2.5ex}{1.5ex}
+
+% ==============================================================================
+% 5. НАСТРОЙКА ОГЛАВЛЕНИЯ (tocloft)
+% ==============================================================================
+\usepackage{tocloft}
+
+\renewcommand{\cfttoctitlefont}{\bfseries\fontsize{14}{16}\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\centering}
+
+% Отступы пунктов оглавления
+\renewcommand{\cftsecindent}{0pt}
+\renewcommand{\cftsubsecindent}{0cm}
+\renewcommand{\cftsubsubsecindent}{0cm}
+
+% Шрифты и точки в оглавлении
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsubsecfont}{\normalfont}
+
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
+
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{0pt}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforesubsubsecskip}{0pt}
+
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont}
+\renewcommand{\cftsubsubsecpagefont}{\normalfont}
+
+% ==============================================================================
+% 6. КОЛОНТИТУЛЫ И НУМЕРАЦИЯ СТРАНИЦ
+% ==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}  
+\renewcommand{\headrulewidth}{0pt} 
+\renewcommand{\footrulewidth}{0pt} 
+\cfoot{\thepage}
+
+% ==============================================================================
+% 7. ПОДПИСИ К РИСУНКАМ И ТАБЛИЦАМ
+% ==============================================================================
+\usepackage{caption}
+\DeclareCaptionLabelSeparator{customsep}{ -- }
+\captionsetup{
+	labelsep=customsep,
+	justification=centering,
+	singlelinecheck=false
+}
+
+\addto\captionsrussian{%
+	\renewcommand{\figurename}{Рисунок}%
+	\renewcommand{\tablename}{Таблица}%
+}
+
+% ==============================================================================
+% 8. ТАБЛИЦЫ, АЛГОРИТМЫ И ЛИСТИНГИ КОДА
+% ==============================================================================
+\usepackage{float}
+\usepackage{multicol}
+\usepackage{tabto}
+\usepackage{fancybox}
+\usepackage{xcolor}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{listings}
+
+\lstset{
+	language=C++,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue}\bfseries,
+	stringstyle=\color{red},
+	commentstyle=\color{green!50!black}\textit,
+	showspaces=false,
+	showstringspaces=false,
+	tabsize=2,
+	breaklines=true,
+	backgroundcolor=\color{white},
+}
+
+% ==============================================================================
+% 9. БИБЛИОГРАФИЯ (biblatex + biber)
+% ==============================================================================
+\usepackage{csquotes} % Обязательно для biblatex
+\usepackage[
+backend=biber,
+style=gost-numeric, % Измените на numeric, если не нужен ГОСТ
+sorting=none
+]{biblatex}
+
+\addbibresource{sources.bib}
+
+% ==============================================================================
+% 10. ССЫЛКИ И ГИПЕРССЫЛКИ (Загружать в самом конце)
+% ==============================================================================
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	citecolor=black,
+	urlcolor=blue
+}

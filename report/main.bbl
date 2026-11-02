@@ -1,0 +1,662 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{kalmykova2018}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=430a1df50561f3ce7cd79e580427781c}{%
+           family={Kalmykova},
+           familyi={K\bibinitperiod},
+           given={Mariia},
+           giveni={M\bibinitperiod}}}%
+        {{hash=32936f79ab69ed4cd73832c293a4eeec}{%
+           family={Poyda},
+           familyi={P\bibinitperiod},
+           given={Alexey},
+           giveni={A\bibinitperiod}}}%
+        {{hash=7f4545a909f22c7d42125ce9f584a39c}{%
+           family={Ilyin},
+           familyi={I\bibinitperiod},
+           given={Viacheslav},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{fullhash}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{fullhashraw}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{bibnamehash}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{authorbibnamehash}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{authornamehash}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{authorfullhash}{3b53f793156419aff4405ca5d0e2024a}
+      \strng{authorfullhashraw}{3b53f793156419aff4405ca5d0e2024a}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{136}
+      \field{journaltitle}{Procedia Computer Science}
+      \field{title}{An approach to point-to-point reconstruction of 3D structure of coronary arteries from 2D X-ray angiography, based on epipolar constraints}
+      \field{year}{2018}
+      \field{pages}{380\bibrangedash 389}
+      \range{pages}{10}
+      \field{volume}{136}
+      \range{volume}{1}
+    \endentry
+    \entry{chen2000}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=d395d8d7371e8b303625ac8f6276772d}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Syu-Jyun},
+           giveni={S\bibinithyphendelim J\bibinitperiod}}}%
+        {{hash=4a14f4d8d6ae4354f0debe2c5759a9f3}{%
+           family={Carroll},
+           familyi={C\bibinitperiod},
+           given={John\bibnamedelima D.},
+           giveni={J\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{fullhash}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{fullhashraw}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{bibnamehash}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{authorbibnamehash}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{authornamehash}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{authorfullhash}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \strng{authorfullhashraw}{33e41e11129be36be0b2fe2e6e0e0a93}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{19}
+      \field{journaltitle}{IEEE Transactions on Medical Imaging}
+      \field{title}{3-D reconstruction of coronary arterial tree to optimize angiographic visualization}
+      \field{year}{2000}
+      \field{number}{4}
+      \range{number}{1}
+      \field{pages}{318\bibrangedash 336}
+      \range{pages}{19}
+      \field{volume}{19}
+      \range{volume}{1}
+    \endentry
+    \entry{delaere1991}{article}{useauthor=false}{}
+      \name{author}{5}{}{%
+        {{hash=06ac12a28fbd7818a86f6eeec3f3604f}{%
+           family={Delaere},
+           familyi={D\bibinitperiod},
+           given={Dominique},
+           giveni={D\bibinitperiod}}}%
+        {{hash=7df9a661b39f722ef24e371e49f02524}{%
+           family={Smets},
+           familyi={S\bibinitperiod},
+           given={Carl},
+           giveni={C\bibinitperiod}}}%
+        {{hash=a7078ae9e8e19678ad386542db33400f}{%
+           family={Suetens},
+           familyi={S\bibinitperiod},
+           given={Paul},
+           giveni={P\bibinitperiod}}}%
+        {{hash=5c77673f6acb0d723dae8f39d6f8f1ab}{%
+           family={Marchal},
+           familyi={M\bibinitperiod},
+           given={Guy},
+           giveni={G\bibinitperiod}}}%
+        {{hash=3cd3eb2a3130fb159b58bf611f4d1761}{%
+           family={Van\bibnamedelimb de\bibnamedelima Werf},
+           familyi={V\bibinitperiod\bibinitdelim d\bibinitperiod\bibinitdelim W\bibinitperiod},
+           given={Frans},
+           giveni={F\bibinitperiod}}}%
+      }
+      \strng{authorbibnamehash}{a160550031c67d5bd2ae4c557df479f1}
+      \strng{authornamehash}{a160550031c67d5bd2ae4c557df479f1}
+      \strng{authorfullhash}{670cf954fdc59edbb245b6b1307d63ca}
+      \strng{authorfullhashraw}{670cf954fdc59edbb245b6b1307d63ca}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{29}
+      \field{journaltitle}{Medical and Biological Engineering and Computing}
+      \field{title}{Knowledge-based system for the 3-D reconstruction of blood vessels from two angiographic projections}
+      \field{year}{1991}
+      \field{number}{6}
+      \range{number}{1}
+      \field{pages}{NS27\bibrangedash NS36}
+      \range{pages}{-1}
+      \field{volume}{29}
+      \range{volume}{1}
+    \endentry
+    \entry{vlad_article}{unpublished}{}{}
+      \name{author}{2}{}{%
+        {{hash=47fc75a463fe0e3f339d72a39c951685}{%
+           family={Парфёнов},
+           familyi={П\bibinitperiod},
+           given={В.В},
+           giveni={В\bibinitperiod}}}%
+        {{hash=b13d417be78dea60ad2a1b7f8cd71184}{%
+           family={др.},
+           familyi={д\bibinitperiod}}}%
+      }
+      \strng{namehash}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{fullhash}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{fullhashraw}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{bibnamehash}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{authorbibnamehash}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{authornamehash}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{authorfullhash}{150de56e281d3a6d19c47282fb0875cc}
+      \strng{authorfullhashraw}{150de56e281d3a6d19c47282fb0875cc}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Неопубликованная работа}
+      \field{title}{Название статьи Влада}
+      \field{year}{2026}
+    \endentry
+    \entry{hartley-zisserman2003}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=a0cea72f57464ff654a3f8362e58503d}{%
+           family={Hartley},
+           familyi={H\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=c72fc39e94030f67717052309266a44d}{%
+           family={Zisserman},
+           familyi={Z\bibinitperiod},
+           given={Andrew},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Cambridge, UK}%
+      }
+      \list{publisher}{1}{%
+        {Cambridge University Press}%
+      }
+      \strng{namehash}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{fullhash}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{fullhashraw}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{bibnamehash}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{authorbibnamehash}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{authornamehash}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{authorfullhash}{0e3dfde06144cdf8ac37a2746457797e}
+      \strng{authorfullhashraw}{0e3dfde06144cdf8ac37a2746457797e}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{2}
+      \field{title}{Multiple View Geometry in Computer Vision}
+      \field{year}{2003}
+    \endentry
+    \entry{navab1998}{inproceedings}{useauthor=false}{}
+      \name{author}{8}{}{%
+        {{hash=c107bbd317cd780c2aa7006dbe61d83f}{%
+           family={Navab},
+           familyi={N\bibinitperiod},
+           given={Nassir},
+           giveni={N\bibinitperiod}}}%
+        {{hash=1cfd6fb61ba3ea929e2861080f50a4cd}{%
+           family={Bani-Hashemi},
+           familyi={B\bibinithyphendelim H\bibinitperiod},
+           given={Ali},
+           giveni={A\bibinitperiod}}}%
+        {{hash=12c16b6300354b258b3050a0780e602c}{%
+           family={Nadar},
+           familyi={N\bibinitperiod},
+           given={Maria\bibnamedelima S.},
+           giveni={M\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=73cd876705e9ce6209eb4a2a40377fc7}{%
+           family={Wiesent},
+           familyi={W\bibinitperiod},
+           given={Karl},
+           giveni={K\bibinitperiod}}}%
+        {{hash=97f84002d156d0b5380c5e3237449a60}{%
+           family={Durlak},
+           familyi={D\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod}}}%
+        {{hash=a473bfa26793bbf9f1194b28c5b1b26d}{%
+           family={Brunner},
+           familyi={B\bibinitperiod},
+           given={Thomas},
+           giveni={T\bibinitperiod}}}%
+        {{hash=c42d9976a9c920980845634adc5405d5}{%
+           family={Barth},
+           familyi={B\bibinitperiod},
+           given={K.},
+           giveni={K\bibinitperiod}}}%
+        {{hash=a137ec3367cf3b895b576f88f05def74}{%
+           family={Graumann},
+           familyi={G\bibinitperiod},
+           given={R.},
+           giveni={R\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Berlin, Heidelberg}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{authorbibnamehash}{7d63d752dc1fd3abad4ee5f250821c1c}
+      \strng{authornamehash}{7d63d752dc1fd3abad4ee5f250821c1c}
+      \strng{authorfullhash}{7d4b46e2fd558567e8c659aaf2ff4533}
+      \strng{authorfullhashraw}{7d4b46e2fd558567e8c659aaf2ff4533}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Medical Image Computing and Computer-Assisted Intervention --- MICCAI 1998}
+      \field{internalsortvolume}{1496}
+      \field{series}{Lecture Notes in Computer Science}
+      \field{title}{3D Reconstruction from Projection Matrices in a C-Arm Based 3D-Angiography System}
+      \field{year}{1998}
+      \field{pages}{119\bibrangedash 129}
+      \range{pages}{11}
+      \field{volume}{1496}
+      \range{volume}{1}
+    \endentry
+    \entry{longuet-higgins1981}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=f2f2f9f6d3d8a7eac1be47a518b391a4}{%
+           family={Longuet-Higgins},
+           familyi={L\bibinithyphendelim H\bibinitperiod},
+           given={H.\bibnamedelimi C.},
+           giveni={H\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+      }
+      \strng{namehash}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{fullhash}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{fullhashraw}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{bibnamehash}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{authorbibnamehash}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{authornamehash}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{authorfullhash}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \strng{authorfullhashraw}{f2f2f9f6d3d8a7eac1be47a518b391a4}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{293}
+      \field{journaltitle}{Nature}
+      \field{title}{A computer algorithm for reconstructing a scene from two projections}
+      \field{year}{1981}
+      \field{number}{5828}
+      \range{number}{1}
+      \field{pages}{133\bibrangedash 135}
+      \range{pages}{3}
+      \field{volume}{293}
+      \range{volume}{1}
+    \endentry
+    \entry{zheng2010}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=5d32841001c51850c4cbc1ee3c9f23d7}{%
+           family={Zheng},
+           familyi={Z\bibinitperiod},
+           given={Sun},
+           giveni={S\bibinitperiod}}}%
+        {{hash=78f10fd0f231e7ff71175da61ecfb2ff}{%
+           family={Meiying},
+           familyi={M\bibinitperiod},
+           given={Tong},
+           giveni={T\bibinitperiod}}}%
+        {{hash=1729f70e67036b5564964f25b7ec0031}{%
+           family={Jian},
+           familyi={J\bibinitperiod},
+           given={Su},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{fullhash}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{fullhashraw}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{bibnamehash}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{authorbibnamehash}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{authornamehash}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{authorfullhash}{027c50c77d4129d815d3f17a3613d0d3}
+      \strng{authorfullhashraw}{027c50c77d4129d815d3f17a3613d0d3}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{9}
+      \field{journaltitle}{Biomedical Engineering Online}
+      \field{title}{Sequential reconstruction of vessel skeletons from X-ray coronary angiographic sequences}
+      \field{year}{2010}
+      \field{number}{1}
+      \range{number}{1}
+      \field{pages}{1\bibrangedash 16}
+      \range{pages}{16}
+      \field{volume}{9}
+      \range{volume}{1}
+    \endentry
+    \entry{liao2009}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=dfa7312a5a07c53ea5ec5f1b59b1aa3e}{%
+           family={Liao},
+           familyi={L\bibinitperiod},
+           given={Rui},
+           giveni={R\bibinitperiod}}}%
+        {{hash=5ee72ed3872e9ffa6ca5ef336f4d43e0}{%
+           family={Sun},
+           familyi={S\bibinitperiod},
+           given={Yiyong},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=5b3fb691da599df4fb044c2c6f0d6034}{%
+           family={Kirchberg},
+           familyi={K\bibinitperiod},
+           given={Klaus},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{fullhash}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{fullhashraw}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{bibnamehash}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{authorbibnamehash}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{authornamehash}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{authorfullhash}{d657bdf5b279d4b829f96cf76224fa2c}
+      \strng{authorfullhashraw}{d657bdf5b279d4b829f96cf76224fa2c}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{26}
+      \field{journaltitle}{The International Journal of Cardiovascular Imaging}
+      \field{title}{3-D reconstruction of the coronary artery tree from multiple views of a rotational X-ray angiography}
+      \field{year}{2010}
+      \field{number}{6}
+      \range{number}{1}
+      \field{pages}{733\bibrangedash 749}
+      \range{pages}{17}
+      \field{volume}{26}
+      \range{volume}{1}
+    \endentry
+    \entry{wahle1995}{article}{useauthor=false}{}
+      \name{author}{6}{}{%
+        {{hash=68065fcfbc74606624957676ed32f8c8}{%
+           family={Wahle},
+           familyi={W\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a886e3de3d1d7e7995efc7331448cf74}{%
+           family={Wellnhofer},
+           familyi={W\bibinitperiod},
+           given={Ernst},
+           giveni={E\bibinitperiod}}}%
+        {{hash=17ff5012bbf1c802ad8088786924edd8}{%
+           family={Mugaragu},
+           familyi={M\bibinitperiod},
+           given={Ignace},
+           giveni={I\bibinitperiod}}}%
+        {{hash=69f199ff8136a5406ee2bcbf80fd3cb3}{%
+           family={Sauer},
+           familyi={S\bibinitperiod},
+           given={Hans\bibnamedelima U.},
+           giveni={H\bibinitperiod\bibinitdelim U\bibinitperiod}}}%
+        {{hash=ce0bed05b38f81ce4068f12fadd207f5}{%
+           family={Oswald},
+           familyi={O\bibinitperiod},
+           given={Helmut},
+           giveni={H\bibinitperiod}}}%
+        {{hash=0acac53cbe3245d9568fa7481808b704}{%
+           family={Fleck},
+           familyi={F\bibinitperiod},
+           given={Eckart},
+           giveni={E\bibinitperiod}}}%
+      }
+      \strng{authorbibnamehash}{f23705a9f8a7bc246fe9202115983f80}
+      \strng{authornamehash}{f23705a9f8a7bc246fe9202115983f80}
+      \strng{authorfullhash}{90649ec6f5e86c37c1716feceab9c8e6}
+      \strng{authorfullhashraw}{90649ec6f5e86c37c1716feceab9c8e6}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{14}
+      \field{journaltitle}{IEEE Transactions on Medical Imaging}
+      \field{title}{Assessment of diffuse coronary artery disease by quantitative analysis of coronary morphology based upon 3-D reconstruction from biplane angiograms}
+      \field{year}{1995}
+      \field{number}{2}
+      \range{number}{1}
+      \field{pages}{230\bibrangedash 241}
+      \range{pages}{12}
+      \field{volume}{14}
+      \range{volume}{1}
+    \endentry
+    \entry{movassaghi2006}{article}{useauthor=false}{}
+      \name{author}{5}{}{%
+        {{hash=75203881c6067d13d96352f322504ad6}{%
+           family={Movassaghi},
+           familyi={M\bibinitperiod},
+           given={Babak},
+           giveni={B\bibinitperiod}}}%
+        {{hash=e16653a1f90f4fae523ccdf681aaf04d}{%
+           family={Rasche},
+           familyi={R\bibinitperiod},
+           given={Volker},
+           giveni={V\bibinitperiod}}}%
+        {{hash=5c486d6e3549725eaf7461235afb9ca4}{%
+           family={Grass},
+           familyi={G\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=2962c2e62584e7fa5e2468737a8237ca}{%
+           family={Viergever},
+           familyi={V\bibinitperiod},
+           given={Max\bibnamedelima A.},
+           giveni={M\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=60e1767a1dca1ffc5abdc3fb91dcdc4d}{%
+           family={Niessen},
+           familyi={N\bibinitperiod},
+           given={Wiro\bibnamedelima J.},
+           giveni={W\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \strng{authorbibnamehash}{1de24419f8afebbd4cc8316f264f0bdd}
+      \strng{authornamehash}{1de24419f8afebbd4cc8316f264f0bdd}
+      \strng{authorfullhash}{9c990abfc07fb96f069f4129dbb46d0c}
+      \strng{authorfullhashraw}{9c990abfc07fb96f069f4129dbb46d0c}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{23}
+      \field{journaltitle}{IEEE Transactions on Medical Imaging}
+      \field{title}{A quantitative analysis of 3-D coronary modeling from two or more projection images}
+      \field{year}{2004}
+      \field{number}{12}
+      \range{number}{1}
+      \field{pages}{1517\bibrangedash 1531}
+      \range{pages}{15}
+      \field{volume}{23}
+      \range{volume}{1}
+    \endentry
+    \entry{fallavollita2008}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=48c47f261b8e94bfdc88c86cfe20fed5}{%
+           family={Fallavollita},
+           familyi={F\bibinitperiod},
+           given={Pascal},
+           giveni={P\bibinitperiod}}}%
+        {{hash=e52825ad0f8557fc61a5234f7a1ab266}{%
+           family={Cheriet},
+           familyi={C\bibinitperiod},
+           given={Farida},
+           giveni={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{fullhash}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{fullhashraw}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{bibnamehash}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{authorbibnamehash}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{authornamehash}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{authorfullhash}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \strng{authorfullhashraw}{aeff6d846547a1bb1bbfbd5ff40ed543}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{32}
+      \field{journaltitle}{Computerized Medical Imaging and Graphics}
+      \field{title}{Self-calibration of biplane angiography systems from patient X-ray image data alone}
+      \field{year}{2008}
+      \field{number}{6}
+      \range{number}{1}
+      \field{pages}{476\bibrangedash 487}
+      \range{pages}{12}
+      \field{volume}{32}
+      \range{volume}{1}
+    \endentry
+    \entry{galassi2018}{article}{useauthor=false}{}
+      \name{author}{8}{}{%
+        {{hash=803319519ccf22c5d7c46fbeb19da518}{%
+           family={Galassi},
+           familyi={G\bibinitperiod},
+           given={Francesca},
+           giveni={F\bibinitperiod}}}%
+        {{hash=6eeb1b158403f51cbe00266bb12a3895}{%
+           family={Alkhalil},
+           familyi={A\bibinitperiod},
+           given={Mohammad},
+           giveni={M\bibinitperiod}}}%
+        {{hash=977566949935e2e87129144432a04862}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Regent},
+           giveni={R\bibinitperiod}}}%
+        {{hash=7475c614a73d3b0deb926a360eb546ec}{%
+           family={Martindale},
+           familyi={M\bibinitperiod},
+           given={Philip},
+           giveni={P\bibinitperiod}}}%
+        {{hash=985b8bca1c82715956237d57b8510c7b}{%
+           family={Kharbanda},
+           familyi={K\bibinitperiod},
+           given={Rajesh\bibnamedelima K.},
+           giveni={R\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
+        {{hash=c6d495a40a8eccfa9c6a07ec962e9baf}{%
+           family={Channon},
+           familyi={C\bibinitperiod},
+           given={Keith\bibnamedelima M.},
+           giveni={K\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=445880490a3b93d50c56142a2967d513}{%
+           family={Grau},
+           familyi={G\bibinitperiod},
+           given={Vicente},
+           giveni={V\bibinitperiod}}}%
+        {{hash=50032144699163442008e642f4303614}{%
+           family={Choudhury},
+           familyi={C\bibinitperiod},
+           given={Robin\bibnamedelima P.},
+           giveni={R\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+      }
+      \strng{authorbibnamehash}{c362f22b4b77fb5cafa7478ae5be2c07}
+      \strng{authornamehash}{c362f22b4b77fb5cafa7478ae5be2c07}
+      \strng{authorfullhash}{4d0fd4b6ab6e70b126d1f149d350ac2f}
+      \strng{authorfullhashraw}{4d0fd4b6ab6e70b126d1f149d350ac2f}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{13}
+      \field{journaltitle}{PLoS ONE}
+      \field{title}{3D reconstruction of coronary arteries from 2D angiographic projections using non-uniform rational basis splines (NURBS) for accurate modelling of coronary stenoses}
+      \field{year}{2018}
+      \field{number}{1}
+      \range{number}{1}
+      \field{pages}{e0190650}
+      \range{pages}{-1}
+      \field{volume}{13}
+      \range{volume}{1}
+    \endentry
+    \entry{jianyang2009}{article}{useauthor=false}{}
+      \name{author}{5}{}{%
+        {{hash=5a1cb92dc789e714fb5aaf67809119a6}{%
+           family={Yang},
+           familyi={Y\bibinitperiod},
+           given={Jian},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b2eccb185095fccfeb40fdffd8b2105f}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Yu},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=4ea6157adaa214ea9a0734bb53dd8492}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yue},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=c550599c68327a8266ad401da711cde7}{%
+           family={Tang},
+           familyi={T\bibinitperiod},
+           given={Songyuan},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b5d93370ab079242b92889d6fcc880cd}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Wang},
+           giveni={W\bibinitperiod}}}%
+      }
+      \strng{authorbibnamehash}{b5a5ada9969d439d28ba0edfd5844999}
+      \strng{authornamehash}{b5a5ada9969d439d28ba0edfd5844999}
+      \strng{authorfullhash}{301be23f801199f09d5cee255d5c70dc}
+      \strng{authorfullhashraw}{301be23f801199f09d5cee255d5c70dc}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labeltitlesource}{title}
+      \field{internalsortvolume}{18}
+      \field{journaltitle}{IEEE Transactions on Image Processing}
+      \field{title}{Novel Approach for 3-D Reconstruction of Coronary Arteries From Two Uncalibrated Angiographic Images}
+      \field{year}{2009}
+      \field{number}{7}
+      \range{number}{1}
+      \field{pages}{1563\bibrangedash 1572}
+      \range{pages}{10}
+      \field{volume}{18}
+      \range{volume}{1}
+    \endentry
+    \entry{nurbs-book}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=3eaf67b9798d8cccc04b5a4802005b5b}{%
+           family={Piegl},
+           familyi={P\bibinitperiod},
+           given={Les},
+           giveni={L\bibinitperiod}}}%
+        {{hash=e0d912e18543fb8f2e878705ffa608f5}{%
+           family={Tiller},
+           familyi={T\bibinitperiod},
+           given={Wayne},
+           giveni={W\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Berlin, Heidelberg}%
+      }
+      \list{publisher}{1}{%
+        {Springer Science \& Business Media}%
+      }
+      \strng{namehash}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{fullhash}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{fullhashraw}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{bibnamehash}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{authorbibnamehash}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{authornamehash}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{authorfullhash}{01e7e051514a3b20ca461c88cc1c1352}
+      \strng{authorfullhashraw}{01e7e051514a3b20ca461c88cc1c1352}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{2}
+      \field{title}{The NURBS Book}
+      \field{year}{1997}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

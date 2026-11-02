@@ -5,3 +5,6 @@ scipy
 pyvista[jupyter]
 scikit-learn
 snakeviz
+geomdl
+pytest
+scikit-image

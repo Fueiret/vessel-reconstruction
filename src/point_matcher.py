@@ -101,7 +101,7 @@ class BasePointMatcher(ABC):
         self.F_tensor = F_tensor
         self.id_to_idx = id_to_idx
         self.scene_ids = list(self.scene.get_ids())
-        
+
     @abstractmethod
     def find_corresponding_points(self) -> np.ndarray:
         pass

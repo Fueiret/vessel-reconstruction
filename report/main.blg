@@ -1,0 +1,15 @@
+[0] Config.pm:329> INFO - This is Biber 2.22
+[0] Config.pm:332> INFO - Logfile is 'main.blg'
+[52] biber:342> INFO - === Thu Sep 17, 2026, 19:40:45
+[65] Biber.pm:421> INFO - Reading 'main.bcf'
+[144] Biber.pm:1002> INFO - Found 15 citekeys in bib section 0
+[157] Biber.pm:4487> INFO - Processing section 0
+[165] Biber.pm:4680> INFO - Looking for bibtex file 'sources.bib' for section 0
+[165] bibtex.pm:1713> INFO - LaTeX decoding ...
+[176] bibtex.pm:1519> INFO - Found BibTeX data source 'sources.bib'
+[326] UCollate.pm:68> INFO - Overriding locale 'ru-RU' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[326] UCollate.pm:68> INFO - Overriding locale 'ru-RU' defaults 'variable = shifted' with 'variable = non-ignorable'
+[326] Biber.pm:4307> INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'ru-RU'
+[326] Biber.pm:4313> INFO - No sort tailoring available for locale 'ru-RU'
+[334] bbl.pm:676> INFO - Writing 'main.bbl' with encoding 'UTF-8'
+[340] bbl.pm:779> INFO - Output to main.bbl

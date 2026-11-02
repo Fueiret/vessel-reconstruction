@@ -13,7 +13,7 @@ class VesselScene:
 
     def add_projection(self, ID: Any, camera: Camera, vessel_proj: Vessel2DCenterline) -> None:
         self.ids.append(ID)
-        
+
         self._cameras[ID] = camera
         self._projections[ID] = vessel_proj
 
