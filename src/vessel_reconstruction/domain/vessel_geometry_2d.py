@@ -12,7 +12,7 @@ class VesselGeometry2D:
     )
 
     def __post_init__(self):
-        if self.branches is None or len(self.branches) == 0:
+        if self.branches is None or not self.branches:
             raise ValueError("Branches list can be empty or Nan")
 
         branches = tuple(self.branches)

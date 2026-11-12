@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from ..geometry.primitives import Ray3D
 
 
-# TODO: код в методах используется несколько раз. ПЕРЕРАБОТАТЬ!!!
 @dataclass(frozen=True, eq=False)
 class Camera:
     K: np.ndarray

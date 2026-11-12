@@ -39,10 +39,10 @@ class ReconstructionResult:
     diagnostic: ReconstructionDiagnostic | None = None
 
     def __post_init__(self):
-        if self.scene_id == "" or self.scene_id is None:
+        if self.scene_id.strip() == "" or self.scene_id is None:
             raise ValueError("Scene ID (.scene_id) can't be empty")
 
-        if self.method_id == "" or self.method_id is None:
+        if self.method_id.strip() == "" or self.method_id is None:
             raise ValueError("Scene ID (.method_id) can't be empty")
 
         if not isinstance(

@@ -1,0 +1,40 @@
+import numpy as np
+
+from ...camera.camera import Camera
+
+
+def _compute_fundamental_matrix(
+    main_camera: Camera, other_camera: Camera
+) -> np.ndarray:
+    # compute epipol
+    e2 = other_camera.P @ np.append(main_camera.center, 1.0)
+    e2_x, e2_y, e2_w = e2
+
+    e2_skew_sym = np.array(
+        [
+            [0.0, -e2_w, e2_y],
+            [e2_w, 0.0, -e2_x],
+            [-e2_y, e2_x, 0.0],
+        ]
+    )
+
+    F = e2_skew_sym @ other_camera.P @ np.linalg.pinv(main_camera.P)
+
+    if not np.all(np.isfinite(F)):
+        raise ValueError("Fundamental matrix is non-finite")
+
+    return F
+
+
+def compute_fundamental_tensor(cameras: tuple[Camera, ...]) -> np.ndarray:
+    N = len(cameras)
+    F_tensor = np.zeros((N, N, 3, 3))
+
+    for i in range(N):
+        for j in range(i + 1, N):
+            F_ij = _compute_fundamental_matrix(cameras[i], cameras[j])
+
+            F_tensor[i, j] = F_ij
+            F_tensor[j, i] = F_ij.T
+
+    return F_tensor

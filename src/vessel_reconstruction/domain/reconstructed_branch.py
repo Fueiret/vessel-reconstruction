@@ -14,7 +14,7 @@ class ReconstructedBranch:
     mesh: VesselMesh | None = None
 
     def __post_init__(self):
-        if self.branch_id == "" or self.branch_id is None:
+        if self.branch_id.strip() == "" or self.branch_id is None:
             raise ValueError("Branch ID (.branch_id) can't be empty")
 
         if not isinstance(self.centerline, Centerline3D):

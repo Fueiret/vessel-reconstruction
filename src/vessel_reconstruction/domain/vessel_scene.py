@@ -37,3 +37,6 @@ class VesselScene:
             raise ValueError("Projections id must be unique")
 
         object.__setattr__(self, "projections", projections)
+
+    def get_projections_count(self):
+        return len(self.projections)
