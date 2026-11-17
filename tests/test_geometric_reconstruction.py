@@ -1,5 +1,8 @@
 import numpy as np
 import pytest
+
+# 300 parameterized full-pipeline combinations; run separately from fast checks.
+pytestmark = pytest.mark.slow
 from scipy.interpolate import CubicSpline
 
 from vessel_reconstruction.domain.vessel_scene import VesselScene

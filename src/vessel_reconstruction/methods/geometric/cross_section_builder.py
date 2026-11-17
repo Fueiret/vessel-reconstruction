@@ -126,7 +126,9 @@ class VesselCrossSectionBuilder:
                 f"Cannot estimate non-zero tangents at centerline indices {bad_indices.tolist()}"
             )
 
+        # TODO: можно сюда вставить вычисление последовательности базисных векторов (u_i, v_i)
         tangents /= np.linalg.norm(tangents, axis=1, keepdims=True)
+        u_sequence, v_sequence = self._compute_basis_sequence(tangents)
 
         # Build splines once; reusing them does not change the legacy math.
         views = []
@@ -205,11 +207,17 @@ class VesselCrossSectionBuilder:
                 true_points_3d_list.append(left_wall_3d)
                 true_points_3d_list.append(right_wall_3d)
 
+            u_axis, v_axis = u_sequence[p_idx], v_sequence[p_idx]
+
             if true_points_3d_list:
                 true_points_3d = np.array(true_points_3d_list)
-                contour_3d = self._build_cross_section(p_3d, true_points_3d, tau)
+                contour_3d = self._build_cross_section(
+                    p_3d, true_points_3d, tau, u_axis, v_axis
+                )
             else:
-                contour_3d = self._build_cross_section(p_3d, np.array([]), tau)
+                contour_3d = self._build_cross_section(
+                    p_3d, np.array([]), tau, u_axis, v_axis
+                )
 
             t_val = float(p_idx / (num_points_3d - 1))
             cross_sections.append(
@@ -255,7 +263,9 @@ class VesselCrossSectionBuilder:
 
         return vector
 
-    def _build_cross_section(self, center_point_3d, true_points_3d, tangent):
+    def _build_cross_section(
+        self, center_point_3d, true_points_3d, tangent, u_axis, v_axis
+    ):
         center_point_3d = np.asarray(center_point_3d, dtype=np.float64)
 
         # Compatibility with legacy callers that pass np.array([]) for fallback.
@@ -264,7 +274,7 @@ class VesselCrossSectionBuilder:
         else:
             wall_points_3d = self._checked_points(true_points_3d, "wall_points_3d", 3)
 
-        u_axis, v_axis = self._compute_local_basis(tangent)
+        # u_axis, v_axis = self._compute_local_basis(tangent) # no need no more
 
         if len(wall_points_3d) == 0:
             contour_points_2d = self._compute_fallback_contour()
@@ -296,6 +306,23 @@ class VesselCrossSectionBuilder:
 
         return world_contour
 
+    def _compute_basis_sequence(self, tangents) -> tuple[np.ndarray, np.ndarray]:
+        num_points = len(tangents)
+        u_sequence = np.zeros((num_points, 3))
+        v_sequence = np.zeros((num_points, 3))
+
+        u_sequence[0], v_sequence[0] = self._compute_local_basis(tangents[0])
+
+        for i in range(1, num_points):
+            u_sequence[i], v_sequence[i] = self._transport_basis(
+                u_prev=u_sequence[i - 1],
+                v_prev=v_sequence[i - 1],
+                tau_prev=tangents[i - 1],
+                tau_curr=tangents[i],
+            )
+
+        return (u_sequence, v_sequence)
+
     def _compute_local_basis(self, tangent):
         eps = 1e-12
         tangent = np.asarray(tangent, dtype=np.float64)
@@ -323,6 +350,49 @@ class VesselCrossSectionBuilder:
         v_axis = np.cross(tangent, u_axis)
 
         return u_axis, v_axis
+
+    def _transport_basis(self, u_prev, v_prev, tau_prev, tau_curr):
+        eps = 1e-12
+        rotation_axis = np.cross(tau_prev, tau_curr)
+        rotation_axis_norm = np.linalg.norm(rotation_axis)
+
+        # if tangents are normolized
+        rotation_sin = np.linalg.norm(
+            rotation_axis
+        )  # rotation_axis = (tau_prev, tau_curr)
+        rotation_cos = np.clip(
+            tau_prev @ tau_curr, -1.0, 1.0
+        )  # to avoid computer errors
+
+        if rotation_sin < eps:
+            if rotation_cos < eps:
+                raise ValueError("Cannot transport basis between opposite tangents")
+
+            u_next = u_prev.copy()
+        else:
+            rotation_axis /= rotation_axis_norm
+
+            k_x, k_y, k_z = rotation_axis
+
+            K = np.array(
+                [[0, -k_z, k_y], [k_z, 0, -k_x], [-k_y, k_x, 0]]
+            )  # векторное произведение можно представить как умножение на эту матрицу
+
+            rotation_matrix = (
+                np.eye(3) + rotation_sin * K + (1 - rotation_cos) * (K @ K)
+            )
+
+            u_next = rotation_matrix @ u_prev
+
+        u_norm = np.linalg.norm(u_next)
+
+        if not np.isfinite(u_norm) or u_norm < eps:
+            raise ValueError("Cannot normalize basis")
+
+        u_next /= u_norm
+        v_next = np.cross(u_next, tau_curr)
+
+        return u_next, v_next
 
     def _compute_fallback_contour(self):
         t = np.linspace(0, 2 * np.pi, self.num_segments + 1)[:-1]

@@ -65,13 +65,13 @@ def test_invalid_tangent(tangent):
 def test_invalid_center_point():
     builder = VesselCrossSectionBuilder()
     with pytest.raises(ValueError, match="center_point"):
-        builder._build_cross_section([np.nan, 0, 0], np.empty((0, 3)), [0, 1, 0])
+        builder._build_cross_section([np.nan, 0, 0], np.empty((0, 3)), [0, 1, 0], [1, 0, 0], [0, 0, 1])
 
 
 def test_invalid_wall_points_shape():
     builder = VesselCrossSectionBuilder()
     with pytest.raises(ValueError, match="wall_points_3d"):
-        builder._build_cross_section([0, 0, 0], [[1, 0]], [0, 1, 0])
+        builder._build_cross_section([0, 0, 0], [[1, 0]], [0, 1, 0], [1, 0, 0], [0, 0, 1])
 
 
 def test_zero_mean_radius_is_rejected():
@@ -94,7 +94,7 @@ def test_control_directions_reject_zero_point():
 
 def test_fallback_y_axis_is_finite():
     builder = VesselCrossSectionBuilder(num_segments=32)
-    contour = builder._build_cross_section([0, 0, 0], np.empty((0, 3)), [0, 1, 0])
+    contour = builder._build_cross_section([0, 0, 0], np.empty((0, 3)), [0, 1, 0], [1, 0, 0], [0, 0, 1])
     assert contour.shape == (32, 3)
     assert np.all(np.isfinite(contour))
     np.testing.assert_allclose(np.linalg.norm(contour, axis=1), 1.0, atol=1e-12)
@@ -111,6 +111,8 @@ def test_fallback_cross_section_geometry():
         center_point_3d=center,
         true_points_3d=np.empty((0, 3)),
         tangent=tangent,
+        u_axis=builder._compute_local_basis(tangent)[0],
+        v_axis=builder._compute_local_basis(tangent)[1],
     )
 
     assert contour.shape == (32, 3)
@@ -141,6 +143,8 @@ def test_fallback_cross_section_along_y_axis():
         center_point_3d=center,
         true_points_3d=np.empty((0, 3)),
         tangent=tangent,
+        u_axis=builder._compute_local_basis(tangent)[0],
+        v_axis=builder._compute_local_basis(tangent)[1],
     )
 
     assert contour.shape == (32, 3)
@@ -208,6 +212,7 @@ def test_initial_control_points_scale_with_mean_wall_radius(builder):
 
 
 def test_nurbs_contour_for_circle():
+    pytest.importorskip("geomdl", reason="Optional NURBS dependency")
     builder = VesselCrossSectionBuilder(num_segments=64)
 
     radius = 5.0
@@ -241,6 +246,7 @@ def test_nurbs_contour_for_circle():
 
 
 def test_nurbs_optimization_reduces_error_for_ellipse():
+    pytest.importorskip("geomdl", reason="Optional NURBS dependency")
     from geomdl import NURBS
 
     builder = VesselCrossSectionBuilder(
@@ -299,6 +305,7 @@ def test_nurbs_optimization_reduces_error_for_ellipse():
 
 
 def test_nurbs_jacobian_matches_finite_differences():
+    pytest.importorskip("geomdl", reason="Optional NURBS dependency")
     from geomdl import NURBS
 
     builder = VesselCrossSectionBuilder()

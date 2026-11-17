@@ -145,43 +145,22 @@ class Camera:
 
         return Ray3D(origin=self.center, direction=ray_direction)
 
-    # # AI proposed
-    # def backproject_ray(self, point_2d: npt.ArrayLike) -> Ray3D:
-    #     point = np.asarray(point_2d, dtype=np.float64)
-    #
-    #     if point.shape != (2,):
-    #         raise ValueError("point_2d must have shape (2,)")
-    #
-    #     if not np.all(np.isfinite(point)):
-    #         raise ValueError("point_2d must contain only finite values")
-    #
-    #     u, v = point
-    #     point_homo = np.array([u, v, 1.0])
-    #
-    #     # Original pseudoinverse-based algorithm
-    #     P_pseudo_inv = np.linalg.pinv(self.P)
-    #     point_3d = P_pseudo_inv @ point_homo
-    #
-    #     if abs(point_3d[3]) < 1e-9:
-    #         ray_direction = point_3d[:3]
-    #     else:
-    #         omega = point_3d[3]
-    #         ray_direction = point_3d[:3] / omega - self.center
-    #
-    #     norm = np.linalg.norm(ray_direction)
-    #
-    #     if not np.isfinite(norm) or norm < 1e-9:
-    #         raise ValueError("Cannot construct ray: invalid direction")
-    #
-    #     ray_direction = ray_direction / norm
-    #
-    #     # Ensure direction points forward
-    #     forward = self.R.T @ np.array([0.0, 0.0, 1.0])
-    #
-    #     if np.dot(ray_direction, forward) < 0:
-    #         ray_direction = -ray_direction
-    #
-    #     return Ray3D(
-    #         origin=self.center,
-    #         direction=ray_direction,
-    #     )
+    def backproject_point_at_depth(
+        self, point_2d: npt.ArrayLike, depth_mm: float
+    ) -> npt.NDArray[np.float64]:
+        point = np.asarray(point_2d, dtype=np.float64)
+
+        if not np.all(np.isfinite(point_2d)):
+            raise ValueError("point_2d must contain finite components")
+
+        if point.shape != (2,):
+            raise ValueError("point_2d must have shape (2,)")
+
+        if not np.isfinite(depth_mm) or depth_mm <= 0:
+            raise ValueError("depth_mm must be finite and positive")
+
+        point_homo = np.array([point[0], point[1], 1.0])
+
+        k_inv = np.linalg.inv(self.K)
+
+        return self.center + depth_mm * self.R.T @ (k_inv @ point_homo)
