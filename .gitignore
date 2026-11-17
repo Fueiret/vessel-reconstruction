@@ -160,8 +160,6 @@ venv.bak/
 backup/
 
 *.zip
-<<<<<<< Updated upstream
-=======
 
 # Notebooks
 *.ipynb
@@ -178,4 +176,3 @@ TODO/*
 
 vessel_tree_generator/
 vessel_tree_generator/*
->>>>>>> Stashed changes
