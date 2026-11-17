@@ -160,3 +160,6 @@ venv.bak/
 backup/
 
 *.zip
+
+# Notebooks
+*.ipynb
