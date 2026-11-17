@@ -163,3 +163,16 @@ backup/
 
 # Notebooks
 *.ipynb
+
+# Articles\
+articles/*
+araticles/
+
+# Other files
+methods-comparison/
+methods-comparison/*
+TODO/
+TODO/*
+
+vessel_tree_generator/
+vessel_tree_generator/*
