@@ -178,3 +178,4 @@ vessel_tree_generator/
 vessel_tree_generator/*
 
 *.svg
+*.sh
