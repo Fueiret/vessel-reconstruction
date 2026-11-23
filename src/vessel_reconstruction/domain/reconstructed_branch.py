@@ -1,8 +1,7 @@
 from dataclasses import dataclass
-import numpy as np
 
-from .cross_section_3d import CrossSectionsSet
 from .centerline_3d import Centerline3D
+from .cross_section_3d import CrossSectionsSet
 from .vessel_mesh import VesselMesh
 
 

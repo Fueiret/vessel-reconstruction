@@ -1,5 +1,7 @@
-import numpy as np
 from abc import ABC, abstractmethod
+
+import numpy as np
+
 from ...geometry.curves import CurvePoint2D, Line2D, SplineCenterline2D
 
 
@@ -340,7 +342,7 @@ class CrossValidationMatcher(BasePointMatcher):
             main_point = main_projection_points.calculate_at_t(main_t_point)
             corr_points[point_idx, main_cam_idx] = main_point.coords
 
-            all_candidates = dict()
+            all_candidates = {}
 
             for idx in remaining:
                 F = self.F_tensor[main_cam_idx, idx]

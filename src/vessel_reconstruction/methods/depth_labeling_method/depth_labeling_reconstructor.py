@@ -1,14 +1,13 @@
 import numpy as np
 
-from .discrete_energy import DiscreteEnergy
-
-from ...domain.vessel_projection import VesselProjection
-from ...domain.vessel_scene import VesselScene
+from ...camera.camera import Camera
 from ...domain.centerline_3d import Centerline3D
 from ...domain.reconstructed_branch import ReconstructedBranch
 from ...domain.reconstruction_result import ReconstructionResult
 from ...domain.vessel_branch_2d import VesselBranch2D
-from ...camera.camera import Camera
+from ...domain.vessel_projection import VesselProjection
+from ...domain.vessel_scene import VesselScene
+from .discrete_energy import DiscreteEnergy
 
 
 class DepthLabelingReconstruction:

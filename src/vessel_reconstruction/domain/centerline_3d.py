@@ -1,6 +1,7 @@
+from dataclasses import dataclass
+
 import numpy as np
 import numpy.typing as npt
-from dataclasses import dataclass
 
 
 @dataclass(frozen=True)

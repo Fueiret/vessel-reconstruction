@@ -1,9 +1,8 @@
 import numpy as np
 from scipy.optimize import minimize
 
-from ...domain.vessel_scene import VesselScene
-from .snake_energy import SnakeEnergy
 from .snake_3d import Snake3D
+from .snake_energy import SnakeEnergy
 
 
 class LBFGSBSnakeOptimizer:
@@ -96,7 +95,7 @@ class LBFGSBSnakeOptimizer:
         import time
 
         start_time = time.perf_counter()
-        iteration = 0
+        # iteration = 0
 
         stats = {
             "nfev": 0,

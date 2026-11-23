@@ -1,7 +1,7 @@
 import numpy as np
 
-from ...domain.vessel_mesh import VesselMesh
 from ...domain.cross_section_3d import CrossSectionsSet
+from ...domain.vessel_mesh import VesselMesh
 
 
 class VesselMeshReconstructor:

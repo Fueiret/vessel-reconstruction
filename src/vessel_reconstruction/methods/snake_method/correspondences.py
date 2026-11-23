@@ -1,5 +1,6 @@
-from types import MappingProxyType
 from dataclasses import dataclass
+from types import MappingProxyType
+
 import numpy as np
 
 

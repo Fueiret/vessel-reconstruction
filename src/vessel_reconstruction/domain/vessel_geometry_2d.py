@@ -1,6 +1,7 @@
-import numpy as np
-import numpy.typing as npt
 from dataclasses import dataclass
+
+import numpy.typing as npt
+
 from .vessel_branch_2d import VesselBranch2D
 
 

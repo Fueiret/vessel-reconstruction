@@ -1,9 +1,10 @@
 import math
+
 import numpy as np
 
 from ...domain.centerline_3d import Centerline3D
-from ...domain.vessel_scene import VesselScene
 from ...domain.cross_section_3d import CrossSection3D, CrossSectionsSet
+from ...domain.vessel_scene import VesselScene
 from ...geometry.curves import SplineCenterline2D
 
 

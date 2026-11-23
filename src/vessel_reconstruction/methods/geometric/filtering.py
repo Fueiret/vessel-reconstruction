@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.linear_model import RANSACRegressor, Ridge
-from sklearn.preprocessing import PolynomialFeatures
 from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
 
 
 class RANSACFilter:

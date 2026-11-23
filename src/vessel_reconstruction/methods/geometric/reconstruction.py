@@ -1,19 +1,15 @@
 import numpy as np
-import numpy.typing as npt
 
-from ...domain.vessel_scene import VesselScene
+from ...domain.reconstructed_branch import Centerline3D, ReconstructedBranch
 from ...domain.reconstruction_result import ReconstructionResult
-from ...domain.reconstructed_branch import ReconstructedBranch
-from ...domain.reconstructed_branch import Centerline3D
-
+from ...domain.vessel_scene import VesselScene
 from ...geometry.curves import SplineCenterline2D
-
-from .filtering import RANSACFilter
-from .triangulation import triangulate_point
-from .epipolar import compute_fundamental_tensor
-from .point_matcher import GreedyMatcher, CrossValidationMatcher
-from .mesh import VesselMeshReconstructor
 from .cross_section_builder import VesselCrossSectionBuilder
+from .epipolar import compute_fundamental_tensor
+from .filtering import RANSACFilter
+from .mesh import VesselMeshReconstructor
+from .point_matcher import CrossValidationMatcher, GreedyMatcher
+from .triangulation import triangulate_point
 
 
 class GeometricReconstruction:

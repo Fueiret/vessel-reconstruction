@@ -1,9 +1,9 @@
 import numpy as np
 import numpy.typing as npt
 
-from .projection_dist import evaluate_projection_dist
-from ...domain.vessel_scene import VesselScene
 from ...domain.vessel_projection import VesselProjection
+from ...domain.vessel_scene import VesselScene
+from .projection_dist import evaluate_projection_dist
 
 
 class SnakeEnergy:

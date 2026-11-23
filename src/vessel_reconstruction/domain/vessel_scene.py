@@ -1,6 +1,7 @@
-import numpy as np
-import numpy.typing as npt
 from dataclasses import dataclass
+
+import numpy.typing as npt
+
 from .vessel_projection import VesselProjection
 
 

@@ -2,12 +2,11 @@ from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
-
 from scipy import linalg
 
 from ...camera.camera import Camera
-from ...domain.vessel_scene import VesselScene
 from ...domain.vessel_projection import VesselProjection
+from ...domain.vessel_scene import VesselScene
 from .correspondences import SnakeCorrespondences
 from .snake_3d import Snake3D
 

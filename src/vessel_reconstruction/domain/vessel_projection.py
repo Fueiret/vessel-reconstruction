@@ -1,6 +1,7 @@
+from dataclasses import dataclass
+
 from ..camera.camera import Camera
 from .vessel_geometry_2d import VesselGeometry2D
-from dataclasses import dataclass
 
 
 # TODO: добавить валидацию данных при необходимости

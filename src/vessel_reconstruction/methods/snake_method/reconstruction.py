@@ -1,15 +1,12 @@
 import numpy as np
 
-from ...domain.vessel_scene import VesselScene
-from ...domain.reconstruction_result import ReconstructionResult
-from ...domain.reconstructed_branch import ReconstructedBranch
 from ...domain.centerline_3d import Centerline3D
-
-from .snake_3d import Snake3D
+from ...domain.reconstructed_branch import ReconstructedBranch
+from ...domain.reconstruction_result import ReconstructionResult
+from ...domain.vessel_scene import VesselScene
+from .correspondences import SnakeCorrespondences
 from .optimizer import LBFGSBSnakeOptimizer
 from .snake_energy import SnakeEnergy
-from .correspondences import SnakeCorrespondences
-
 from .snake_initializer import SnakeInitializer
 
 
@@ -52,9 +49,7 @@ class SnakeReconstruction:
             if projection.projection_id in requested_projection_ids
         )
 
-        selected_ids = set(
-            projection.projection_id for projection in selected_projections
-        )
+        selected_ids = {projection.projection_id for projection in selected_projections}
 
         missing_ids = requested_projection_ids - selected_ids
 

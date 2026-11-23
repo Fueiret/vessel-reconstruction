@@ -1,7 +1,7 @@
 from typing import Protocol
 
-from ..domain.vessel_scene import VesselScene
 from ..domain.reconstruction_result import ReconstructionResult
+from ..domain.vessel_scene import VesselScene
 
 
 class ReconstructionMethod(Protocol):
