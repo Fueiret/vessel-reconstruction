@@ -8,3 +8,8 @@ snakeviz
 geomdl
 pytest
 scikit-image
+# code analyzers
+pylint
+pydeps
+radon
+ruff
