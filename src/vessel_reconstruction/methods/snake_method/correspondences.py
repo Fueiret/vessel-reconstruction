@@ -1,0 +1,104 @@
+from types import MappingProxyType
+from dataclasses import dataclass
+import numpy as np
+
+
+@dataclass(frozen=True)
+class SnakeCorrespondences:
+    branch_id: str
+    points_by_projection: dict[str, np.ndarray]
+
+    def __post_init__(self):
+        if not isinstance(self.branch_id, str) or not self.branch_id.strip():
+            raise ValueError("branch_id must be defined as non empty string")
+
+        # points_by_projection =
+        if not isinstance(self.points_by_projection, dict):
+            raise TypeError("points_by_projection must be dict")
+
+        if len(self.points_by_projection.keys()) < 2:
+            raise ValueError("points_by_projection must contain at least 2 projectiosn")
+
+        if any(
+            not isinstance(key, str) or not key.strip()
+            for key in self.points_by_projection
+        ):
+            raise ValueError("Projection IDs must be non-empty strings")
+
+        # Added validation: whitespace-normalized IDs must be unique.
+        normalized_ids = [key.strip() for key in self.points_by_projection]
+        if len(set(normalized_ids)) != len(normalized_ids):
+            raise ValueError("Projection IDs must be unique after stripping whitespace")
+
+        points_by_projection = {}
+
+        for projection_id, points in self.points_by_projection.items():
+            # Added validation: report invalid numeric input with its projection ID.
+            try:
+                np.asarray(points, dtype=np.float64)
+            except (ValueError, TypeError) as exc:
+                raise TypeError(
+                    f"Projection {projection_id!r}: points must contain numeric coordinates"
+                ) from exc
+
+            points = np.asarray(points, dtype=np.float64, copy=True)
+
+            if points.ndim != 2 or points.shape[1] != 2:
+                raise ValueError(
+                    f"Projection {projection_id!r}: "
+                    f"expected shape (M, 2), got {points.shape}"
+                )
+
+            if points.shape[0] < 2:
+                raise ValueError("At least 2 correspondence points required")
+
+            if not np.isfinite(points).all():
+                raise ValueError("Correspondence points must be finite")
+
+            points_by_projection[projection_id] = points
+
+        # Added validation: include the offending projection ID and row counts.
+        expected_count = next(iter(points_by_projection.values())).shape[0]
+        for projection_id, points in points_by_projection.items():
+            if points.shape[0] != expected_count:
+                raise ValueError(
+                    f"Projection {projection_id!r}: expected {expected_count} "
+                    f"correspondences, got {points.shape[0]}"
+                )
+
+        shapes = {points.shape for points in points_by_projection.values()}
+        if len(shapes) != 1:
+            raise ValueError(f"All projections must have the same shape. Got {shapes}")
+
+        object.__setattr__(
+            self,
+            "points_by_projection",
+            points_by_projection,
+        )
+
+        # Added protection: frozen dataclasses do not freeze contained objects.
+        for points in points_by_projection.values():
+            points.setflags(write=False)
+        object.__setattr__(
+            self, "points_by_projection", MappingProxyType(points_by_projection)
+        )
+
+    @property
+    def num_points(self) -> int:
+        return len(next(iter(self.points_by_projection.values())))
+
+    def get_correspondence(self, index: int) -> dict[str, np.ndarray]:
+        # Added validation: bool must not silently be treated as an index.
+        if isinstance(index, (bool, np.bool_)) or not isinstance(
+            index, (int, np.integer)
+        ):
+            raise TypeError(f"index must be an integer, got {type(index).__name__}")
+
+        if index < 0 or index >= self.num_points:
+            raise IndexError(
+                f"index = {index} out of [0, num_points), num_points = {self.num_points}"
+            )
+        return {
+            projection_id: points[index].copy()
+            for projection_id, points in self.points_by_projection.items()
+        }
