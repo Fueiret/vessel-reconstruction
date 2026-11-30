@@ -7,6 +7,15 @@ from .vessel_geometry_2d import VesselGeometry2D
 # TODO: добавить валидацию данных при необходимости
 @dataclass(frozen=True)
 class VesselProjection:
+    """
+    Одна откалиброванная проекция сосуда.
+
+    Attributes:
+        projection_id: идентификатор проекции
+        camera: модель Camera
+        vessel_geometry_2d: ветви на изображении.
+    """
+
     projection_id: str
     camera: Camera
     vessel_geometry_2d: VesselGeometry2D

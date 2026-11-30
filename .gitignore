@@ -179,3 +179,9 @@ vessel_tree_generator/*
 
 *.svg
 *.sh
+
+analyze-files/
+analyze-files/*
+
+src/legacy/
+src/legacy/*

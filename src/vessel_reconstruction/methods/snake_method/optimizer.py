@@ -6,6 +6,17 @@ from .snake_energy import SnakeEnergy
 
 
 class LBFGSBSnakeOptimizer:
+    """
+    Непрерывная оптимизация внутренних snaxels методом scipy L-BFGS-B с фиксированными концами.
+
+    Attributes:
+        maxfun: лимит вызовов функции
+        ftol: допуск относительного изменения функционала
+        gtol: допуск нормы проецированного градиента
+        eps: шаг численного дифференцирования
+        maxls: максимум шагов линейного поиска на итерацию
+    """
+
     def __init__(
         self,
         maxfun: int = 50000,
@@ -14,7 +25,6 @@ class LBFGSBSnakeOptimizer:
         eps: float = 1e-7,
         maxls: int = 30,
     ):
-        # Added validation of the existing numerical configuration.
         for parameter_name, parameter in (("maxfun", maxfun), ("maxls", maxls)):
             if isinstance(parameter, (bool, np.bool_)) or not isinstance(
                 parameter, (int, np.integer)
@@ -49,9 +59,19 @@ class LBFGSBSnakeOptimizer:
         self,
         initial_snake: Snake3D,
         energy: SnakeEnergy,
-        maxiter: float = 150,
+        maxiter: int = 150,
     ):
-        # Added validation before the numerical solver touches the input.
+        """
+        Минимизирует только внутренние точки, не меняя первую и последнюю.
+
+        Args:
+            initial_snake: Snake3D с >=3 точками
+            energy: объект с evaluate(points)
+            maxiter: максимальное количество итераций L-BFGS-B оптимизатора
+
+        Returns:
+            SnakeOptimizaitonResult с кривой, энергиями, статусом и SciPy-результатом
+        """
         if not isinstance(initial_snake, Snake3D):
             raise TypeError("initial_snake must be Snake3D")
 
@@ -68,7 +88,6 @@ class LBFGSBSnakeOptimizer:
 
         initial_snake = np.asarray(initial_snake.points, dtype=float)
 
-        # Added validation: a 3D snake must have interior optimization variables.
         if (
             initial_snake.ndim != 2
             or initial_snake.shape[1] != 3
@@ -77,8 +96,6 @@ class LBFGSBSnakeOptimizer:
         ):
             raise ValueError("initial_snake must contain finite (N, 3) points, N >= 3")
 
-        # Validate the initial model *outside* the user's original objective()
-        # so its catch-all ValueError penalty cannot hide invalid initialization.
         initial_energy = energy.evaluate(initial_snake)
         if not np.isscalar(initial_energy) or not np.isfinite(initial_energy):
             raise ValueError("Initial snake energy must be a finite scalar")
@@ -87,6 +104,9 @@ class LBFGSBSnakeOptimizer:
         working_snake = initial_snake.copy()
 
         def objective(flattened_interior):
+            # Восстановить координаты внутренних точек из вектора переменных
+            # вычислить энергию.
+            # flattened_interior: плоский массив длины 3*(N-2).
             working_snake[1:-1] = flattened_interior.reshape(num_snaxels - 2, 3)
             return energy.evaluate(working_snake)
 
@@ -132,7 +152,7 @@ class LBFGSBSnakeOptimizer:
             },
         )
 
-        # Added result checks; non-convergence itself remains a result status.
+        # result check
         if (
             np.asarray(result.x).shape != ((num_snaxels - 2) * 3,)
             or not np.isfinite(result.x).all()
@@ -166,6 +186,16 @@ class LBFGSBSnakeOptimizer:
 
 
 class SnakeOptimizaitonResult:
+    """
+    Контейнер для хранения результата оптимизации активного контура (3D-snake)
+
+    Attributes:
+        optimized_snake: Snake3D или None
+        energies: история энергий
+        succes: флаг сходимости
+        scipy_result: результат scipy оптимизации, объект scipy.OptimizeResult
+    """
+
     def __init__(
         self,
         optimized_snake: Snake3D | None,
@@ -173,7 +203,6 @@ class SnakeOptimizaitonResult:
         succes: bool,
         scipy_result,
     ):
-        # Added validation: preserve diagnostics without changing field names.
         if optimized_snake is not None and not isinstance(optimized_snake, Snake3D):
             raise TypeError("optimized_snake must be Snake3D or None")
 
@@ -194,7 +223,9 @@ class SnakeOptimizaitonResult:
         self.scipy_result = scipy_result
 
     def points(self) -> np.ndarray:
+        """Возвращиет координаты оптимизированной кривой (N,3)."""
         return self.optimized_snake.points
 
     def result(self) -> np.ndarray:
+        """Возвращиет результат SciPy."""
         return self.scipy_result

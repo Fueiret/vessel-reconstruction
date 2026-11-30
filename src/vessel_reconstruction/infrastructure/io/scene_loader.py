@@ -12,7 +12,21 @@ from ...domain.vessel_scene import VesselScene
 
 
 class SceneLoader:
+    """
+    Загрузчик старого JSON-формата в доменную модель сцены;
+    создаёт одну ветвь main на камеру.
+    """
+
     def load(self, path: str | Path) -> VesselScene:
+        """
+        Прочитать JSON и построить сцену.
+
+        Args:
+            path: путь к файлу.
+
+        Returns:
+            VesselScene с ID из имени файла без расширения.
+        """
         path = Path(path)
         data = self._read_json(path)
 

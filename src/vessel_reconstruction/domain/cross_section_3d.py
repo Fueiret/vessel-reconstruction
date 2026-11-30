@@ -7,6 +7,16 @@ import numpy.typing as npt
 
 @dataclass(frozen=True)
 class CrossSection3D:
+    """
+    Контур одного поперечного сечения сосуда, заданный в мировых координатах.
+
+    Attributes:
+        t_value: конечный параметр положения сечения вдоль ветви
+        center_point: центр (3,). Точка на центролинии
+        contour_points: упорядоченные вершины контура (M,3), M>=3.
+                        Замкнутость и то что все точки лежат на одной плоскости не проверяются.
+    """
+
     t_value: float
     center_point: npt.NDArray[np.float64]
     contour_points: npt.NDArray[np.float64]
@@ -48,11 +58,22 @@ class CrossSection3D:
 
 @dataclass(frozen=True)
 class CrossSectionsSet:
+    """
+    Упорядоченная последовательность поперечных сечений CrossSection3D.
+
+    Attributes:
+        sections: коллекция CrossSection3D,которая позже преобразуется в tuple
+        параметры t строго возрастают, пустая коллекция допустима.
+    """
+
     sections: (
         tuple[CrossSection3D, ...] | list[CrossSection3D] | npt.NDArray[CrossSection3D]
     )
 
     def __post_init__(self):
+        """
+        Проверка типа каждого сечения и порядка парметров t.
+        """
         sections = tuple(self.sections)
 
         if not all(isinstance(section, CrossSection3D) for section in sections):

@@ -5,6 +5,15 @@ from sklearn.preprocessing import PolynomialFeatures
 
 
 class RANSACFilter:
+    """
+    Локальный фильтр выбросов соответствий по координатам каждой неопорной камеры.
+
+    Attributes:
+        poly_degree: степень полинома
+        max_trials: лимит попыток RANSAC
+        window_size: номинальный размер окна по индексу точки
+    """
+
     def __init__(
         self, poly_degree: int = 3, max_trials: int = 200, window_size: int = 40
     ):
@@ -18,6 +27,17 @@ class RANSACFilter:
         main_cam_idx: int = 0,
         threshold_px: float = 2.0,
     ) -> np.ndarray:
+        """
+        Помечает выбросы соответствий как NaN, не меняя размер массива.
+
+        Args:
+            correspondences: (N,C,2) пикселей
+            main_cam_idx: индекс опорной камеры
+            threshold_px: порог невязки в пикселях
+
+        Returns:
+            Копия (N,C,2) с NaN
+        """
         # Preserve legacy axis-by-axis windowed RANSAC algorithm and thresholds.
         filtered_data = correspondences.copy()
         num_points, num_cameras, _ = filtered_data.shape

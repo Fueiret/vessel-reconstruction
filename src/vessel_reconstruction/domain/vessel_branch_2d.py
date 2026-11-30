@@ -6,6 +6,21 @@ import numpy.typing as npt
 
 @dataclass(frozen=True, eq=False)
 class VesselBranch2D:
+    """
+    Наблюдаемая двумерная ветвь сосуда на изображении.
+
+    Attributes:
+        branch_id: ID ветви
+        centerline: набор из (N,2) пикселей, задающий цетральную линию на проекции.
+        t_values: строго возрастающие параметры (N,) (необязательно)
+        left_distances: расстояния от центральных точек в centerline до левой стенки (N,), пиксели или None
+        right_distances: аналогично до правой стенки. Стороны зависят от принятой ориентации ветви.
+
+    Notes:
+        методы _validate*() проверяют соответствующие поля.
+        методы _prepare*() подготавливают соответствующие поля для дальнейшей работы
+    """
+
     branch_id: str
 
     centerline: npt.ArrayLike

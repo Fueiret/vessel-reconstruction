@@ -9,6 +9,23 @@ from ...geometry.curves import SplineCenterline2D
 
 
 class VesselCrossSectionBuilder:
+    """
+    Восстановление поперечных контуров
+    по ширинам проекций с транспортируемым базисом и радиальной подгонкой NURBS.
+
+    Attributes:
+        num_segments: число точек поперечного сечения
+        alpha: множитель для регуляризационной матрицы
+        tan225: tan(22.5°)
+        cos45: cos(45°)
+        w: вес промежуточных контрольных точек cos(22.5°)
+        degree: степень 2
+        N_ctrls: 17 контрольных точек с совпадающими концами
+        knotvector: вектор из 20 узлов
+        weights: ветор из 17 рациональных весов
+        base_ctrl_points: шаблон единичного круга (17,2).
+    """
+
     def __init__(self, num_segments: int = 32, alpha: float = 0.02):
         if isinstance(num_segments, (bool, np.bool_)) or not isinstance(
             num_segments, (int, np.integer)
@@ -103,6 +120,17 @@ class VesselCrossSectionBuilder:
     def build_cross_sections(
         self, centerline_3d: Centerline3D, scene: VesselScene, branch_id: str
     ) -> CrossSectionsSet:
+        """
+        Строит контур в каждой точке 3D-центролинии из наблюдаемых дистанций до стенок сосуда.
+
+        Args:
+            centerline_3d: объект класса Centerline3D
+            scene: объект класса VesselScene, исходная сцена
+            branch_id: ID ветви
+
+        Returns:
+            CrossSectionsSet с одним сечением на точку
+        """
         if not isinstance(centerline_3d, Centerline3D):
             raise TypeError("centerline_3d must be a Centerline3D")
 
@@ -127,7 +155,7 @@ class VesselCrossSectionBuilder:
                 f"Cannot estimate non-zero tangents at centerline indices {bad_indices.tolist()}"
             )
 
-        # TODO: можно сюда вставить вычисление последовательности базисных векторов (u_i, v_i)
+        # compute (u, v) basis sequence for each point
         tangents /= np.linalg.norm(tangents, axis=1, keepdims=True)
         u_sequence, v_sequence = self._compute_basis_sequence(tangents)
 
@@ -233,6 +261,18 @@ class VesselCrossSectionBuilder:
     def _checked_points(
         values, name: str, width: int, min_count: int = 0
     ) -> np.ndarray:
+        """
+        Проверяет массив координат.
+
+        Args:
+            values: входные данные
+            name: имя для ошибки
+            width: число компонент точки
+            min_count: минимум строк.
+
+        Returns:
+            np.ndarray[float64] (N,width).
+        """
         try:
             array = np.asarray(values, dtype=np.float64)
         except (TypeError, ValueError) as exc:
@@ -251,6 +291,17 @@ class VesselCrossSectionBuilder:
 
     @staticmethod
     def _checked_vector(values, name: str, width: int) -> np.ndarray:
+        """
+        Проверяет форму и конечность вектора.
+
+        Args:
+            values: входные данные
+            name: имя
+            width: число компонент.
+
+        Returns:
+            np.ndarray[float64] (width,).
+        """
         try:
             vector = np.asarray(values, dtype=np.float64)
         except (TypeError, ValueError) as exc:
@@ -267,6 +318,19 @@ class VesselCrossSectionBuilder:
     def _build_cross_section(
         self, center_point_3d, true_points_3d, tangent, u_axis, v_axis
     ):
+        """
+        Строит одно сечение по стенкам в локальной плоскости.
+
+        Args:
+            center_point_3d: центр (точка на центролинии)
+            true_points_3d: (M,3) или пустой массив
+            tangent: касательная (сейчас не используется)
+            u_axis: первая ось
+            v_axis: вторая ось
+
+        Returns:
+            Массив (num_segments,3).
+        """
         center_point_3d = np.asarray(center_point_3d, dtype=np.float64)
 
         # Compatibility with legacy callers that pass np.array([]) for fallback.
@@ -308,6 +372,14 @@ class VesselCrossSectionBuilder:
         return world_contour
 
     def _compute_basis_sequence(self, tangents) -> tuple[np.ndarray, np.ndarray]:
+        """
+        Строит согласованные поперечные базисы вдоль центролинии.
+        Args:
+            tangents: непустой массив (N,3) нормированных касательных
+
+        Returns:
+            Два массива (N,3): u_sequence, v_sequence
+        """
         num_points = len(tangents)
         u_sequence = np.zeros((num_points, 3))
         v_sequence = np.zeros((num_points, 3))
@@ -325,6 +397,16 @@ class VesselCrossSectionBuilder:
         return (u_sequence, v_sequence)
 
     def _compute_local_basis(self, tangent):
+        """
+        Строит ортонормированный базис плоскости, перпендикулярной касательной.
+        (используется только для построения базиса в начальной точке, далее исходя из этого базиса будет строится последовательность базисов).
+
+        Args:
+            tangent: ненулевая касательная (3,)
+
+        Returns:
+            u_axis, v_axis - два единичных вектора (3,)
+        """
         eps = 1e-12
         tangent = np.asarray(tangent, dtype=np.float64)
 
@@ -353,6 +435,18 @@ class VesselCrossSectionBuilder:
         return u_axis, v_axis
 
     def _transport_basis(self, u_prev, v_prev, tau_prev, tau_curr):
+        """
+        Переносит поперечный базис минимально возможным поворотом между касательными.
+
+        Args:
+            u_prev: предыдущая первая ось
+            v_prev: предыдущая вторая ось
+            tau_prev: предыдущая единичная касательная
+            tau_curr: текущая единичная касательная
+
+        Returns:
+            u_next, v_next - перенесённый базис
+        """
         eps = 1e-12
         rotation_axis = np.cross(tau_prev, tau_curr)
         rotation_axis_norm = np.linalg.norm(rotation_axis)
@@ -375,9 +469,9 @@ class VesselCrossSectionBuilder:
 
             k_x, k_y, k_z = rotation_axis
 
-            K = np.array(
-                [[0, -k_z, k_y], [k_z, 0, -k_x], [-k_y, k_x, 0]]
-            )  # векторное произведение можно представить как умножение на эту матрицу
+            # cross vector product matrix
+            # векторное произведение можно представить как умножение на эту матрицу
+            K = np.array([[0, -k_z, k_y], [k_z, 0, -k_x], [-k_y, k_x, 0]])
 
             rotation_matrix = (
                 np.eye(3) + rotation_sin * K + (1 - rotation_cos) * (K @ K)
@@ -391,19 +485,37 @@ class VesselCrossSectionBuilder:
             raise ValueError("Cannot normalize basis")
 
         u_next /= u_norm
-        v_next = np.cross(u_next, tau_curr)
+        v_next = np.cross(tau_curr, u_next)
 
         return u_next, v_next
 
     def _compute_fallback_contour(self):
+        """
+        Создает единичную окружность в локальной плоскости.
+        Используется когда не получилось построить NURBS контур.
+
+        Returns:
+            Массив (num_segments,2)
+        """
         t = np.linspace(0, 2 * np.pi, self.num_segments + 1)[:-1]
-        fallback_contour = np.stack(
-            [np.cos(t), np.sin(t)], axis=1
-        )  # it is fallback contour (circle with radius equal 1)
+        # fallback contour (circle with radius=1)
+        fallback_contour = np.stack([np.cos(t), np.sin(t)], axis=1)
 
         return fallback_contour
 
     def _to_local_coordinates(self, center_3d, wall_points_3d, u_axis, v_axis):
+        """
+        Переводит мировые точки стенки в координаты поперечной плоскости.
+
+        Args:
+            center_3d: центр (3,)
+            wall_points_3d: (M,3)
+            u_axis: ось (3,)
+            v_axis: ось (3,)
+
+        Returns:
+            Массив (M,2)
+        """
         center_3d = self._checked_vector(center_3d, "center_3d", 3)
         wall_points_3d = self._checked_points(wall_points_3d, "wall_points_3d", 3)
 
@@ -419,6 +531,15 @@ class VesselCrossSectionBuilder:
         return local_points
 
     def _create_initial_control_points(self, wall_points_2d):
+        """
+        Масштабирует круговой шаблон по среднему растоянию стенок.
+
+        Args:
+            wall_points_2d: непустой (M,2)
+
+        Returns:
+            Начальные контрольные точки (17,2)
+        """
         wall_points_2d = self._checked_points(
             wall_points_2d, "wall_points_2d", 2, min_count=1
         )
@@ -432,6 +553,15 @@ class VesselCrossSectionBuilder:
         return initial_cntrl_points
 
     def _build_nurbs_contour(self, wall_points_2d):
+        """
+        Подгоняет замкнутый NURBS радиальными смещениями контрольных точек.
+
+        Args:
+            wall_points_2d: наблюдаемые локальные стенки (M,2)
+
+        Returns:
+            Локальные точки дискретизированной кривой (S,2), ожидается S=num_segments
+        """
         wall_points_2d = self._checked_points(
             wall_points_2d, "wall_points_2d", 2, min_count=1
         )
@@ -512,6 +642,18 @@ class VesselCrossSectionBuilder:
         return optimized_contour_points_3d[:, :2]
 
     def _to_world_coordinates(self, contour_2d, center_point, u_axis, v_axis):
+        """
+        Вычисляет мировые координаты точек контура из локальной плоскости.
+
+        Args:
+            contour_2d: (M,2)
+            center_point: центр (3,)
+            u_axis: ось
+            v_axis: ось
+
+        Returns:
+            Массив (M,3)
+        """
         contour_2d = self._checked_points(contour_2d, "contour_2d", 2)
         center_point = self._checked_vector(center_point, "center_point", 3)
 
@@ -530,6 +672,15 @@ class VesselCrossSectionBuilder:
         return world_contour
 
     def _calculate_nurbs_basis_matrix(self, u_points: np.ndarray) -> np.ndarray:
+        """
+        Вычисляет рациональные базисные функции NURBS для заданных параметров.
+
+        Args:
+            u_points: непустой (M,) в [0,1]
+
+        Returns:
+            R_matrix (M,17)
+        """
         try:
             from geomdl import helpers
         except ImportError as exc:
@@ -572,36 +723,36 @@ class VesselCrossSectionBuilder:
 
         return R_matrix
 
-    def _compute_u_points(self, true_points):
-        angles = np.arctan2(true_points[:, 1], true_points[:, 0])
-        angles = np.where(angles < 0, angles + 2 * np.pi, angles)
-        # print(angles * 180 / np.pi)
-        u_points = angles / (2 * np.pi)
-        u_points = np.clip(
-            u_points, 0.0, 1.0 - 1e-6
-        )  # Сразу защитит от сюрпризов float в будущем
-        # u_points = np.sort(u_points)
-
-        return u_points
-
-    @staticmethod
-    def _checked_vector_of_parameters(values) -> np.ndarray:
-        try:
-            parameters = np.asarray(values, dtype=float)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("u_values must contain numeric parameters") from exc
-
-        if parameters.ndim != 1 or len(parameters) == 0:
-            raise ValueError("u_values must be a non-empty 1D array")
-
-        if not np.all(np.isfinite(parameters)) or np.any(
-            (parameters < 0) | (parameters > 1)
-        ):
-            raise ValueError("u_values must contain finite parameters in [0, 1]")
-
-        return parameters
+    # def _compute_u_points(self, true_points):
+    #     """Приближённо сопоставить точкам параметры NURBS по полярному углу (первая, перекрытая версия).
+    #
+    #     Args:
+    #         true_points: локальные точки (M,2).
+    #
+    #     Returns:
+    #         Массив параметров (M,).
+    #     """
+    #     angles = np.arctan2(true_points[:, 1], true_points[:, 0])
+    #     angles = np.where(angles < 0, angles + 2 * np.pi, angles)
+    #     # print(angles * 180 / np.pi)
+    #     u_points = angles / (2 * np.pi)
+    #     u_points = np.clip(
+    #         u_points, 0.0, 1.0 - 1e-6
+    #     )  # Сразу защитит от сюрпризов float в будущем
+    #     # u_points = np.sort(u_points)
+    #
+    #     return u_points
 
     def _compute_u_points(self, true_points):
+        """
+        Приближённо сопоставляет точкам параметры NURBS по полярному углу.
+
+        Args:
+            true_points: непустой (M,2) массив локальных точек
+
+        Returns:
+            Массив (M,) в [0,1)
+        """
         true_points = self._checked_points(
             true_points, "wall_points_2d", 2, min_count=1
         )
@@ -619,7 +770,42 @@ class VesselCrossSectionBuilder:
 
         return u_points
 
+    @staticmethod
+    def _checked_vector_of_parameters(values) -> np.ndarray:
+        """
+        Проверяет одномерный массив параметров NURBS.
+
+        Args:
+            values: исходные параметры
+
+        Returns:
+            Непустой конечный (M,) в [0,1]
+        """
+        try:
+            parameters = np.asarray(values, dtype=float)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("u_values must contain numeric parameters") from exc
+
+        if parameters.ndim != 1 or len(parameters) == 0:
+            raise ValueError("u_values must be a non-empty 1D array")
+
+        if not np.all(np.isfinite(parameters)) or np.any(
+            (parameters < 0) | (parameters > 1)
+        ):
+            raise ValueError("u_values must contain finite parameters in [0, 1]")
+
+        return parameters
+
     def _compute_control_directions(self, ctrl_points):
+        """
+        Вычисляет направления радиального смещения контрольных точек.
+
+        Args:
+            ctrl_points: непустой (M,2)
+
+        Returns:
+            Единичные векторы направления (M,2)
+        """
         ctrl_points = self._checked_points(ctrl_points, "ctrl_points", 2, min_count=1)
         norms = np.linalg.norm(ctrl_points, axis=1, keepdims=True)
 

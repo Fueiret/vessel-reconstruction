@@ -13,6 +13,19 @@ from .triangulation import triangulate_point
 
 
 class GeometricReconstruction:
+    """
+    Конвейер геометрической реконструкции одной ветви: соответствия, опциональный RANSAC, триангуляция и опциональная поверхность.
+
+    Attributes:
+        method_id: "geometric"
+        point_matcher_type: greedy или cross-validation
+        point_filtering_mode: RANSAC или None
+        build_mesh: флаг поверхности
+        num_segments: число вершин кольца
+        close_caps: флаг торцов, пока игнорируется построителем
+        alpha: коэффициент регуляризации NURBS.
+    """
+
     method_id: str = "geometric"
 
     def __init__(
@@ -41,6 +54,12 @@ class GeometricReconstruction:
 
     @staticmethod
     def _validate_scene(scene: VesselScene):
+        """
+        Проверяет тип сцены и наличие минимум двух проекций.
+
+        Args:
+            scene: VesselScene
+        """
         if not isinstance(scene, VesselScene):
             raise TypeError("scene must be VesselScene")
 
@@ -52,6 +71,15 @@ class GeometricReconstruction:
     # def _select_branch_id(self, scene: VesselScene):
     #     return scene.projections[0].vessel_geometry_2d.vessel_branch_2d.branch_id
     def _select_branch_id(self, scene: VesselScene) -> str:
+        """
+        Проверяет одноветвевой режим и выбрать общий ID.
+
+        Args:
+            scene: сцена
+
+        Returns:
+            Строка ID
+        """
         branch_ids = []
 
         for projection in scene.projections:
@@ -71,6 +99,16 @@ class GeometricReconstruction:
         return branch_ids[0]
 
     def find_corresponding_points(self, scene: VesselScene, branch_id: str):
+        """
+        Создает сплайны (SplineCenterline2D) и вычисляет фундаментальный тензор, запускает выбранный алгоритм сопоставления.
+
+        Args:
+            scene: сцена
+            branch_id: ID общей ветви
+
+        Returns:
+            Массив соответствий (N,C,2)
+        """
         cameras = tuple(projection.camera for projection in scene.projections)
 
         centerlines = tuple(
@@ -88,6 +126,16 @@ class GeometricReconstruction:
         return matcher.find_corresponding_points()
 
     def filter_centerline_points(self, corr_points, scene: VesselScene):
+        """
+        Применяет выбранный фильтр соответствий.
+
+        Args:
+            corr_points: (N,C,2)
+            scene: сцена, сейчас не используется
+
+        Returns:
+            Исходный массив без фильтра или копия после RANSAC
+        """
         if self.point_filtering_mode is None:
             return corr_points
 
@@ -96,6 +144,16 @@ class GeometricReconstruction:
         )
 
     def reconstruct_centerline(self, corr_points, scene: VesselScene) -> Centerline3D:
+        """
+        Триангулирует точки из полученных соответствий.
+
+        Args:
+            corr_points: (N,C,2)
+            scene: камеры в том же порядке
+
+        Returns:
+            Centerline3D без t_values
+        """
         cameras = tuple(projection.camera for projection in scene.projections)
 
         points = []
@@ -112,6 +170,15 @@ class GeometricReconstruction:
         return Centerline3D(points=np.asarray(points))
 
     def reconstruct(self, scene: VesselScene) -> ReconstructionResult:
+        """
+        Выполняет геометрическую реконструкцию и упаковывает результат.
+
+        Args:
+            scene: входная сцена
+
+        Returns:
+            ReconstructionResult с ветвью, опционально сечения и mesh
+        """
         self._validate_scene(scene)
 
         selected_branch_id = self._select_branch_id(scene)

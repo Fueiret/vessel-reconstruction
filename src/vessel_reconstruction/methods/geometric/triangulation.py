@@ -9,6 +9,16 @@ def triangulate_point(
     points_2d: npt.ArrayLike,
     cameras: tuple[Camera, ...] | list[Camera],
 ) -> npt.NDArray[np.float64] | None:
+    """
+    Восстанавливет точку в глобальной системе координат методом наименьших квадратов расстояний до прямых наблюдения.
+
+    Args:
+        points_2d: (C,2), отсутствующие наблюдения NaN
+        cameras: C камер в том же порядке
+
+    Returns:
+        Точка (3,) или None при числе лучей <2 либо в случае сингулярной системы
+    """
     points = np.asarray(points_2d, dtype=np.float64)
     if points.shape != (len(cameras), 2):
         raise ValueError("points_2d must have shape (len(cameras), 2)")

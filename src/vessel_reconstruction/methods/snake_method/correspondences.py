@@ -6,6 +6,15 @@ import numpy as np
 
 @dataclass(frozen=True)
 class SnakeCorrespondences:
+    """
+    Набор заранее заданных соответствующих опорных точек одной ветви на нескольких изображениях.
+
+    Attributes:
+        branch_id: ID ветви
+        points_by_projection: отображение projection_id -> конечный массив (M,2), M>=2, одинаковое
+            M во всех камерах
+    """
+
     branch_id: str
     points_by_projection: dict[str, np.ndarray]
 
@@ -13,7 +22,6 @@ class SnakeCorrespondences:
         if not isinstance(self.branch_id, str) or not self.branch_id.strip():
             raise ValueError("branch_id must be defined as non empty string")
 
-        # points_by_projection =
         if not isinstance(self.points_by_projection, dict):
             raise TypeError("points_by_projection must be dict")
 
@@ -26,7 +34,6 @@ class SnakeCorrespondences:
         ):
             raise ValueError("Projection IDs must be non-empty strings")
 
-        # Added validation: whitespace-normalized IDs must be unique.
         normalized_ids = [key.strip() for key in self.points_by_projection]
         if len(set(normalized_ids)) != len(normalized_ids):
             raise ValueError("Projection IDs must be unique after stripping whitespace")
@@ -34,7 +41,6 @@ class SnakeCorrespondences:
         points_by_projection = {}
 
         for projection_id, points in self.points_by_projection.items():
-            # Added validation: report invalid numeric input with its projection ID.
             try:
                 np.asarray(points, dtype=np.float64)
             except (ValueError, TypeError) as exc:
@@ -58,7 +64,6 @@ class SnakeCorrespondences:
 
             points_by_projection[projection_id] = points
 
-        # Added validation: include the offending projection ID and row counts.
         expected_count = next(iter(points_by_projection.values())).shape[0]
         for projection_id, points in points_by_projection.items():
             if points.shape[0] != expected_count:
@@ -77,7 +82,6 @@ class SnakeCorrespondences:
             points_by_projection,
         )
 
-        # Added protection: frozen dataclasses do not freeze contained objects.
         for points in points_by_projection.values():
             points.setflags(write=False)
         object.__setattr__(
@@ -86,10 +90,19 @@ class SnakeCorrespondences:
 
     @property
     def num_points(self) -> int:
+        """Возвращает число опорных точек."""
         return len(next(iter(self.points_by_projection.values())))
 
     def get_correspondence(self, index: int) -> dict[str, np.ndarray]:
-        # Added validation: bool must not silently be treated as an index.
+        """
+        Возвращмет наблюдения одной опорной точки во всех камерах.
+
+        Args:
+            index: целый индекс в [0,M)
+
+        Returns:
+            Словарь projection_id -> копия пикселя (2,)
+        """
         if isinstance(index, (bool, np.bool_)) or not isinstance(
             index, (int, np.integer)
         ):
@@ -99,6 +112,7 @@ class SnakeCorrespondences:
             raise IndexError(
                 f"index = {index} out of [0, num_points), num_points = {self.num_points}"
             )
+
         return {
             projection_id: points[index].copy()
             for projection_id, points in self.points_by_projection.items()

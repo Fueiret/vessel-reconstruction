@@ -6,12 +6,28 @@ from ...geometry.curves import CurvePoint2D, Line2D, SplineCenterline2D
 
 
 class BasePointMatcher(ABC):
+    """
+    Абстрактный класс для алгоритма поиска соответствий между сплайнами центролиний.
+
+    Attributes:
+        centerlines: сплайны по порядку камер
+        F_tensor: (C,C,3,3)
+        num_cameras: C>=2
+    """
+
     F_tensor: np.ndarray
     scene_ids: list
 
     def __init__(
         self, centerlines: tuple[SplineCenterline2D, ...], F_tensor: np.ndarray
     ):
+        """
+        Сохраняет сплайны и попарные фундаментальные матрицы.
+
+        Args:
+            centerlines: кортеж сплайнов
+            F_tensor: матрицы перехода
+        """
         self.centerlines = centerlines
         self.F_tensor = F_tensor
         self.num_cameras = len(centerlines)
@@ -22,11 +38,32 @@ class BasePointMatcher(ABC):
     @abstractmethod
     def find_corresponding_points(
         self, t_start: float = 0.0, t_end: float = 1.0
-    ) -> np.ndarray: ...
+    ) -> np.ndarray:
+        """
+        Задает интерфейс сопоставления точек.
+
+        Args:
+            t_start: начальный параметр
+            t_end: конечный параметр
+
+        Returns:
+            Ожидается (N,C,2) с NaN для пропусков
+        """
 
     def _find_matching_points_condidats(
         self, main_point: CurvePoint2D, F: np.ndarray, centerline: SplineCenterline2D
     ) -> list[CurvePoint2D] | None:
+        """
+        Находит кандидатов соответствия как пересечения эпиполярной прямой со сплайном.
+
+        Args:
+            main_point: исходная точка
+            F: матрица в целевую камеру
+            centerline: целевой сплайн
+
+        Returns:
+            Список CurvePoint2D или None
+        """
         epipolar_line = Line2D.find_from_epipolar_geometry(F, main_point)
         intersection_points = centerline.find_intersection_points(epipolar_line)
 
@@ -34,6 +71,8 @@ class BasePointMatcher(ABC):
 
 
 class GreedyMatcher(BasePointMatcher):
+    """Жадное сопоставление по эпиполярным пересечениям и истории предыдущей точки."""
+
     def _choose_best_candidate(
         self,
         candidates: list[CurvePoint2D],
@@ -41,6 +80,17 @@ class GreedyMatcher(BasePointMatcher):
         t_start: float = 0.0,
         t_end: float = 1.0,
     ) -> CurvePoint2D | None:
+        """Выбрать локально предпочтительное пересечение.
+
+        Args:
+            candidates: непустой список кандидатов
+            last_valid_candidate: предыдущая валидная точка или None
+            t_start: начальный параметр t (задает направление обхода)
+            t_end: конечный параметр t (задает направление обхода)
+
+        Returns:
+            CurvePoint2D
+        """
         EPS = 1e-6
         best_candidate = None
 
@@ -69,6 +119,12 @@ class GreedyMatcher(BasePointMatcher):
         return best_candidate
 
     def find_corresponding_points(self) -> np.ndarray:
+        """
+        Строит соответствия для всех точек первой камеры.
+
+        Returns:
+            Массив (N,C,2), NaN при пропуске
+        """
         main_cam_idx = 0
         main_projection_points = self.centerlines[main_cam_idx]
 
@@ -92,25 +148,25 @@ class GreedyMatcher(BasePointMatcher):
                 candidates = self._find_matching_points_condidats(
                     main_point, F, centerline
                 )
-                # for test
-                if point_idx == 78:
-                    print(f"\nCamera {idx}, point {point_idx}")
-                    print("Main point:", main_point.coords)
-
-                    if candidates is None:
-                        print("Candidates: NONE")
-                    else:
-                        print("Number of candidates:", len(candidates))
-                        print("Candidate t:", [p.t for p in candidates])
-                        print(
-                            "Previous t:",
-                            (
-                                last_valid_points[idx].t
-                                if last_valid_points[idx] is not None
-                                else None
-                            ),
-                        )
-                # end test
+                # # for test
+                # if point_idx == 78:
+                #     print(f"\nCamera {idx}, point {point_idx}")
+                #     print("Main point:", main_point.coords)
+                #
+                #     if candidates is None:
+                #         print("Candidates: NONE")
+                #     else:
+                #         print("Number of candidates:", len(candidates))
+                #         print("Candidate t:", [p.t for p in candidates])
+                #         print(
+                #             "Previous t:",
+                #             (
+                #                 last_valid_points[idx].t
+                #                 if last_valid_points[idx] is not None
+                #                 else None
+                #             ),
+                #         )
+                # # end test
 
                 if candidates is None:
                     correspondences_points[point_idx, idx] = np.array([np.nan, np.nan])
@@ -133,6 +189,15 @@ class GreedyMatcher(BasePointMatcher):
 
 
 class CrossValidationMatcher(BasePointMatcher):
+    """
+    Сопоставление с проверкой обратной эпиполярной геометрии, истории других камер и шага параметра.
+
+    Attributes:
+        EPS: порог обратного расхождения 3 px
+        EPS_T: порог шага параметра 0.01
+        остальные поля наследуются.
+    """
+
     EPS = 3.0
     EPS_T = 0.01
 
@@ -146,6 +211,21 @@ class CrossValidationMatcher(BasePointMatcher):
         t_start: float = 0.0,
         t_end: float = 1.0,
     ) -> dict[int, CurvePoint2D | None]:
+        """
+        Выбор по кандидату для каждой неопорной камеры.
+
+        Args:
+            main_cam_idx: опорная камера
+            main_point: опорная точка
+            all_candidates: списки по индексам камер
+            other_centerlines: сплайны всех камер
+            last_valid_points: история
+            t_start: начало
+            t_end: конец
+
+        Returns:
+            Словарь индекс камеры -> CurvePoint2D или None
+        """
         FORWARD = t_end > t_start
 
         best_cond_points = {}
@@ -161,7 +241,6 @@ class CrossValidationMatcher(BasePointMatcher):
 
             # если ее нет, берем начальную точку
             if last_valid_candidate is None or last_valid_candidate.t is None:
-                # TODO: separate it to function _get_initial_point
                 best_cond_points[curr_cam_idx] = self._get_initial_point(
                     candidates, FORWARD
                 )
@@ -218,7 +297,6 @@ class CrossValidationMatcher(BasePointMatcher):
                     max_dist = total_score
 
             # Если что-то пошло по пенсне
-            # TODO: separate this to function _fallback()
             if best_candidate is None and last_t is not None:
                 best_candidate = self._get_fallback_point(candidates, last_t, FORWARD)
 
@@ -227,6 +305,16 @@ class CrossValidationMatcher(BasePointMatcher):
         return best_cond_points
 
     def _get_initial_point(self, candidates: list[CurvePoint2D], FORWARD: bool = True):
+        """
+        Выбирает стартового кандидата по крайнему параметру.
+
+        Args:
+            candidates: непустой список
+            FORWARD: прямой обход
+
+        Returns:
+            Минимальный t при прямом, максимальный при обратном обходе
+        """
         if FORWARD:
             return min(
                 candidates,
@@ -234,6 +322,7 @@ class CrossValidationMatcher(BasePointMatcher):
                     cand_point.t if cand_point.t is not None else 0.0
                 ),
             )
+
         return max(
             candidates,
             key=lambda cand_point: cand_point.t if cand_point.t is not None else 1.0,
@@ -249,6 +338,21 @@ class CrossValidationMatcher(BasePointMatcher):
         last_t: float,
         FORWARD: bool,
     ) -> float:
+        """
+        Оценить кандидата с учётом других камер и продвижения по кривой.
+
+        Args:
+            curr_cam_idx: текущая камера
+            candidate_point: кандидат
+            main_dist: обратная ошибка, px
+            last_valid_points: предыдущие соответствия
+            other_centerlines: сплайны
+            last_t: предыдущий параметр
+            FORWARD: направление
+
+        Returns:
+            Скаляр main_dist + average_cross_err + penalty
+        """
         cross_heometry_err = 0.0
         valid_cross_cameras = 0
 
@@ -296,6 +400,17 @@ class CrossValidationMatcher(BasePointMatcher):
     def _get_fallback_point(
         self, candidates: list[CurvePoint2D], last_t: float, FORWARD: bool = True
     ):
+        """
+        Выбрает ближайшего допустимого кандидата по порядку параметра.
+
+        Args:
+            candidates: пересечения
+            last_t: предыдущий параметр
+            FORWARD: направление
+
+        Returns:
+            CurvePoint2D или None
+        """
         best_candidate = None
 
         if FORWARD:
@@ -322,6 +437,16 @@ class CrossValidationMatcher(BasePointMatcher):
     def find_corresponding_points(
         self, t_start: float = 0.0, t_end: float = 1.0
     ) -> np.ndarray:
+        """
+        Сопоставить точки на проекции с опорной кривой с остальными камерами.
+
+        Args:
+            t_start: начало для флага направления
+            t_end: конец для флага направления
+
+        Returns:
+            Массив (N,C,2), NaN при пропуске
+        """
         main_cam_idx = 0
 
         main_projection_points = self.centerlines[main_cam_idx]

@@ -5,6 +5,14 @@ import numpy as np
 
 @dataclass(frozen=True, eq=False)
 class Ray3D:
+    """
+    Луч, заданный началом и единичным направляющим вектором в глобальной системе координат.
+
+    Attributes:
+        origin: координаты начала луча (3,)
+        direction: ненулевой вектор (3,), нормируется.
+    """
+
     origin: np.ndarray
     direction: np.ndarray
 

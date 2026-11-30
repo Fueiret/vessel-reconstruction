@@ -6,6 +6,16 @@ from ...camera.camera import Camera
 def _compute_fundamental_matrix(
     main_camera: Camera, other_camera: Camera
 ) -> np.ndarray:
+    """
+    Вычисление фундаментальной матрицы из первой камеры во вторую.
+
+    Args:
+        main_camera: исходная камера
+        other_camera: целевая камера
+
+    Returns:
+        F (3,3), такая что x_other.T @ F @ x_main=0.
+    """
     # compute epipol
     e2 = other_camera.P @ np.append(main_camera.center, 1.0)
     e2_x, e2_y, e2_w = e2
@@ -27,6 +37,15 @@ def _compute_fundamental_matrix(
 
 
 def compute_fundamental_tensor(cameras: tuple[Camera, ...]) -> np.ndarray:
+    """
+    Вычисляет попарные фундаментальные матрицы камер. Сохраняет результат в тензор размера (C,C,3,3).
+
+    Args:
+        cameras: упорядоченный набор камер
+
+    Returns:
+        F_tensor (C,C,3,3)
+    """
     N = len(cameras)
     F_tensor = np.zeros((N, N, 3, 3))
 

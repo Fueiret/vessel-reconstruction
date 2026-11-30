@@ -7,6 +7,16 @@ from .vessel_mesh import VesselMesh
 
 @dataclass(frozen=True)
 class ReconstructedBranch:
+    """
+    Результат реконструкции одной ветви. Задание поверхности необязательно.
+
+    Attributes:
+        branch_id: ID ветви
+        centerline: объект класса Centerline3D
+        cross_sections: набор сечений или None
+        mesh: поверхность ветви сосуда или None.
+    """
+
     branch_id: str
     centerline: Centerline3D
     cross_sections: CrossSectionsSet | None = None

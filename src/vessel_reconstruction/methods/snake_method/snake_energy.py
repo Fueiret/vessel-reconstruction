@@ -7,6 +7,18 @@ from .projection_dist import evaluate_projection_dist
 
 
 class SnakeEnergy:
+    """
+    Энергия активного контура (3d-snake): равномерность сегментов, вторые разности координат и согласованность с проекциями.
+
+    Attributes:
+        scene: исходная сцена
+        branch_id: ID ветви
+        selected_projections: выбранные проекции
+        alpha: вес равномерности длин
+        beta: вес вторых разностей
+        gamma: вес ошибки проекций
+    """
+
     def __init__(
         self,
         scene: VesselScene,
@@ -16,7 +28,6 @@ class SnakeEnergy:
         beta: float = 0.1,
         gamma: float = 1.0,
     ):
-        # Added validation: reject malformed scene/parameters before optimization.
         if not isinstance(scene, VesselScene):
             raise TypeError("scene must be VesselScene")
 
@@ -66,6 +77,15 @@ class SnakeEnergy:
         self.alpha, self.beta, self.gamma = alpha, beta, gamma
 
     def evaluate(self, snake_points: npt.ArrayLike):
+        """
+        Вычисление энергии текущих координат активной кривой.
+
+        Args:
+            snake_points: ожидается числовой ndarray (N,3), N>=3 для оптимизатора
+
+        Returns:
+            Конечное значение энергии
+        """
         num_snaxels = len(snake_points)
 
         segment_lengths = np.linalg.norm(snake_points[1:] - snake_points[:-1], axis=1)

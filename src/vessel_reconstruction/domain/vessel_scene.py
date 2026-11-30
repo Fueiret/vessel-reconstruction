@@ -5,9 +5,18 @@ import numpy.typing as npt
 from .vessel_projection import VesselProjection
 
 
-# TODO: добавить валидацию данных при необходимости
 @dataclass(frozen=True)
 class VesselScene:
+    """
+    Входная сцена с откалиброванными проекциями.
+
+    Attributes:
+        scene_id: ID сцены
+        scene_metadata: метаданные сцены, хранятся как dict
+        projections: непустой набор объектов VesselProjection с уникальными ID,
+            далее преобразуется в tuple.
+    """
+
     scene_id: str
     scene_metadata: dict
     projections: (

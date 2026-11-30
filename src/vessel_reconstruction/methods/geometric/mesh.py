@@ -5,10 +5,21 @@ from ...domain.vessel_mesh import VesselMesh
 
 
 class VesselMeshReconstructor:
+    """Построитель боковой треугольной поверхности по согласованным контурам."""
+
     @staticmethod
     def create_tube_mesh(
         cross_sections: CrossSectionsSet, close_caps: bool = False
     ) -> VesselMesh:
+        """Соединить соседние кольца треугольниками.
+
+        Args:
+            cross_sections: минимум два кольца одинаковой формы
+            close_caps: зарезервированный флаг, сейчас не влияет на результат.
+
+        Returns:
+            VesselMesh с (R*M,3) вершинами и (2*(R-1)*M,3) гранями.
+        """
         rings = [section.contour_points for section in cross_sections.sections]
         if len(rings) < 2:
             raise ValueError("To build mesh you need 2 cross-sections.")

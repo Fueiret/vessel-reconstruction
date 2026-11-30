@@ -6,15 +6,29 @@ from .reconstructed_branch import ReconstructedBranch
 
 
 class ReconstructionDiagnostic:
-    pass
+    """
+    Зарезервированный тип диагностических данных реконструкции;
+    пока не содержит полей.
+    """
 
 
 class VesselTopology3D:
-    pass
+    """
+    Зарезервированный тип топологии сосудистого дерева;
+    связи ветвей ещё не реализованы.
+    """
 
 
 @dataclass(frozen=True)
 class ReconstructedVesselTree:
+    """
+    Контейнер ветвей и топологии реконструированного дерева.
+
+    Attributes:
+        branches: непустая последовательность ветвей ReconstructedBranch
+        topology: объект класса VesselTopology3D
+    """
+
     branches: (
         tuple[ReconstructedBranch, ...]
         | list[ReconstructedBranch]
@@ -34,13 +48,24 @@ class ReconstructedVesselTree:
 
 @dataclass(frozen=True)
 class ReconstructionResult:
+    """
+    Общий контейнер для хранения результата метода реконструкции.
+
+    Attributes:
+        scene_id: ID исходной сцены
+        method_id: ID алгоритма
+        geometry: ветвь или дерево
+        diagnostic: диагностика работы метода, может хранить дополнительные параметры,
+            например извитости и кривизны сосуда, а также метрики точности восстановления.
+    """
+
     scene_id: str
     method_id: str
     geometry: ReconstructedBranch | ReconstructedVesselTree
     diagnostic: ReconstructionDiagnostic | None = None
 
     def __post_init__(self):
-        if self.scene_id.strip() == "" or self.scene_id is None:
+        if self.scene_id is None or self.scene_id.strip() == "":
             raise ValueError("Scene ID (.scene_id) can't be empty")
 
         if self.method_id.strip() == "" or self.method_id is None:

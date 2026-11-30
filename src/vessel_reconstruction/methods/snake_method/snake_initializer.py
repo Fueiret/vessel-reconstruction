@@ -13,6 +13,13 @@ from .snake_3d import Snake3D
 
 @dataclass(frozen=True)
 class SnakeInitializer:
+    """
+    Инициализация активного контура кривой (3d-snake) путем триангуляции соответствующих опорных точек и равномерной передискретизацией по длине дуги.
+
+    Attributes:
+        num_snaxels: число точек начальной кривой, целое >=3
+    """
+
     num_snaxels: int
 
     def __post_init__(self):
@@ -33,6 +40,17 @@ class SnakeInitializer:
         correspondences: SnakeCorrespondences,
         selected_projections: tuple[VesselProjection, ...],
     ) -> Snake3D:
+        """
+        Триангулирует опорные точки в заданном порядке и строит начальную кривую.
+
+        Args:
+            scene: входная сцена
+            correspondences: заданные соответствия
+            selected_projections: выбранные проекции в фиксированном порядке
+
+        Returns:
+            Snake3D с num_snaxels точками
+        """
         if not isinstance(scene, VesselScene):
             raise TypeError("scene must be VesselScene")
 
@@ -82,9 +100,18 @@ class SnakeInitializer:
         points_2d: npt.ArrayLike,
         cameras: tuple[Camera, ...] | list[Camera],
     ) -> npt.NDArray[np.float64] | None:
+        """
+        Триангулирует одну опорную точку.
+
+        Args:
+            points_2d: (C,2), C>=2, конечные
+            cameras: C камер в том же порядке
+
+        Returns:
+            Точка (3,) в глобальной системе координат или None
+        """
         points = np.asarray(points_2d, dtype=np.float64)
 
-        # Added validation: zip() would silently drop mismatched observations.
         if points.ndim != 2 or points.shape[1] != 2 or len(points) < 2:
             raise ValueError(
                 f"points_2d must have shape (K, 2), K >= 2; got {points.shape}"
@@ -139,7 +166,6 @@ class SnakeInitializer:
         if valid_camera_count < 2:
             return None
 
-        # Added validation: numerical overflow must not enter the solver.
         if not np.all(np.isfinite(A)) or not np.all(np.isfinite(b)):
             raise ValueError("Triangulation system contains non-finite values")
 
@@ -153,9 +179,18 @@ class SnakeInitializer:
         points: np.ndarray,
         num_points: int,
     ) -> np.ndarray:
+        """
+        Позволяет равномерно передискретизировать 3D-полилинию по накопленной длине дуги.
+
+        Args:
+            points: конечный (M,3), M>=2
+            num_points: число выходных точек >=2
+
+        Returns:
+            Массив (num_points,3)
+        """
         points = np.asarray(points, dtype=np.float64)
 
-        # Added validation without uncommenting/replacing existing user code.
         if points.ndim != 2 or points.shape[1] != 3 or len(points) < 2:
             raise ValueError(
                 f"Expected a 3D polyline of shape (M, 3), M >= 2; got {points.shape}"

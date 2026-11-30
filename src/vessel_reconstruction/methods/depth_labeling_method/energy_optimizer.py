@@ -5,10 +5,24 @@ from .discrete_energy import DiscreteEnergy
 
 
 class EnergyOptimizer:
+    """
+    Локальный оптимизатор: последовательное улучшение одной метки при фиксированных соседях.
+
+    Attributes:
+        max_iterations: максимальное число полных проходов по всем узлам
+    """
+
     def __init__(self, max_iterations: int = 100):
         self.max_iterations = max_iterations
 
     def minimize(self, energy: DiscreteEnergy) -> np.ndarray:
+        """
+        Минимизирует дискретную энергию методом ICM.
+        Args:
+            energy: DiscreteEnergy
+        Returns:
+            Массив целочисленных точек (меток) (N,)
+        """
         n_points, n_labels = energy.unary_costs.shape
 
         # Initial labels: minimum unary cost for each point

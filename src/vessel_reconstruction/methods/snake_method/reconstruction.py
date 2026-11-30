@@ -11,6 +11,16 @@ from .snake_initializer import SnakeInitializer
 
 
 class SnakeReconstruction:
+    """
+    Конвейер восстановления центролинии активного контура (3D-snake) по заданным опорным соответствиям.
+
+    Attributes:
+        method_id: snake.
+
+    Notes:
+        Настройки инициализатора, энергии и решателя пока фиксированы внутри reconstruct
+    """
+
     method_id = "snake"
 
     def __init__(
@@ -20,7 +30,16 @@ class SnakeReconstruction:
     def _prepare_input_data(
         self, scene: VesselScene, correspondences: SnakeCorrespondences
     ):
-        # def _validate_input_data(scene: VesselScene, correspondences: SnakeCorrespondences):
+        """
+        Проверяет сцену и выбирает проекции, для которых есть соответствия.
+
+        Args:
+            scene: входная сцена
+            correspondences: опорные точки по ID камер
+
+        Returns:
+            Кортеж выбранных VesselProjection в порядке сцены
+        """
         if not isinstance(scene, VesselScene):
             raise TypeError("scene must be VesselScene")
 
@@ -32,7 +51,6 @@ class SnakeReconstruction:
         if not isinstance(correspondences, SnakeCorrespondences):
             raise TypeError("correspondences must be SnakeCorrespondences")
 
-        # Added validation: detect ambiguous scene IDs and missing observations.
         scene_ids = [p.projection_id for p in scene.projections]
         if len(set(scene_ids)) != len(scene_ids):
             raise ValueError("VesselScene contains duplicate projection IDs")
@@ -71,12 +89,19 @@ class SnakeReconstruction:
 
         return selected_projections
 
-    # def _get_avaliable_projections(self, scene: VesselScene, correspondences: SnakeCorrespondences):
-
     def reconstruct(
         self, scene: VesselScene, correspondences: SnakeCorrespondences
     ) -> ReconstructionResult:
-        # self._validate_input_data(scene, correspondences)
+        """
+        Выполняет полный конвеер реконструкции. Инициализирукт активную кривую, минимизирует энергию и упаковать центролинию.
+
+        Args:
+            scene: входная сцена VesselScene
+            correspondences: заранее заданные опоры одной ветви
+
+        Returns:
+            ReconstructionResult без сечений и mesh
+        """
         selected_projections = self._prepare_input_data(scene, correspondences)
 
         branch_id = correspondences.branch_id
@@ -101,7 +126,6 @@ class SnakeReconstruction:
 
         optimization_result = optimizer.minimize(initial_snake, energy, maxiter=300)
 
-        # Added validation: never wrap a non-finite optimized curve as valid.
         if optimization_result is None or not callable(
             getattr(optimization_result, "points", None)
         ):
@@ -131,30 +155,3 @@ class SnakeReconstruction:
         )
 
         return result
-
-    # TODO: передвинуть этот костыльный метод внутрь ноутбука для проверки алкоритма
-    # # ДАлее скорее всего эти соответсвия точкек надо передавать извне в метод reconstruct
-    # def _set_corr_points(
-    #     self, scene: VesselScene, branch_id: str
-    # ) -> SnakeCorrespondences:
-    #
-    #     points_by_projection = {
-    #         projection.projection_id: np.array(
-    #             [
-    #                 projection.vessel_geometry_2d.get_branch(branch_id).centerline[0],
-    #                 projection.vessel_geometry_2d.get_branch(branch_id).centerline[20],
-    #                 projection.vessel_geometry_2d.get_branch(branch_id).centerline[40],
-    #                 projection.vessel_geometry_2d.get_branch(branch_id).centerline[60],
-    #                 projection.vessel_geometry_2d.get_branch(branch_id).centerline[80],
-    #                 projection.vessel_geometry_2d.get_branch(branch_id).centerline[-1],
-    #             ]
-    #         )
-    #         for projection in scene.projections
-    #     }
-    #
-    #     correspondences = SnakeCorrespondences(
-    #         branch_id=branch_id,
-    #         points_by_projection=points_by_projection,
-    #     )
-    #
-    #     return correspondences

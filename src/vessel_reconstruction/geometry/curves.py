@@ -12,6 +12,16 @@ from ..domain.vessel_branch_2d import VesselBranch2D
 
 @dataclass(frozen=True, eq=False)
 class CurvePoint2D:
+    """
+    Точка параметрически заданной кривой, позволяет опционально сохранить расстояние до стенок
+
+    Attributes:
+        coords: координата пикселя (u,v)
+        t: параметр точки
+        dist_left: расстояние до левой стенки в пикселях или None
+        dist_right: расстояние до правой стенки в пикселях или None.
+    """
+
     coords: npt.NDArray[np.float64]
     t: float
     dist_left: float | None = None
@@ -20,6 +30,15 @@ class CurvePoint2D:
 
 @dataclass(frozen=True)
 class Line2D:
+    """
+    Прямая A*u+B*v+C=0 с еденичным вектором нормали.
+
+    Attributes:
+        A: коэффициент u
+        B: коэффициент v
+        C: свободный член после нормировки.
+    """
+
     A: float
     B: float
     C: float
@@ -39,6 +58,17 @@ class Line2D:
     def find_from_epipolar_geometry(
         cls, F: npt.NDArray[np.float64], point: CurvePoint2D | npt.ArrayLike
     ) -> Line2D:
+        """
+        Строит эпиполярную прямую на целевом изображении.
+
+        Args:
+            F: фундаментальная матрица (3,3) перевода из исходной камеры в целевую
+            point: точка исходного изображения
+
+        Returns:
+            Line2D
+        """
+
         coords = point.coords if isinstance(point, CurvePoint2D) else np.asarray(point)
         pixel_h = np.array([coords[0], coords[1], 1.0])
         line = F @ pixel_h
@@ -46,7 +76,16 @@ class Line2D:
 
     @classmethod
     def find_from_points(cls, point1: npt.ArrayLike, point2: np.ArrayLike) -> Line2D:
+        """
+        Строит прямую из двух заданных точек.
 
+        Args:
+            point1: первая точка размерности (2,)
+            point2: вторая точка размерности (2,)
+
+        Returns:
+            Line2D
+        """
         point1 = np.array(point1)
         point2 = np.array(point2)
 
@@ -60,6 +99,16 @@ class Line2D:
     def find_from_point_and_vector(
         cls, point: npt.ArrayLike, vector: npt.ArrayLike
     ) -> Line2D:
+        """
+        Строит прямую по точке и направляющему вектору
+
+        Args:
+            point: точка размерности (2,)
+            vector: ненулевой направляющий вектор размерности (2,)
+
+        Returns:
+            Line2D
+        """
         point = np.array(point)
         Mx, My = point[0], point[1]
         a, b = vector[0], vector[1]
@@ -69,7 +118,22 @@ class Line2D:
 
 
 class SplineCenterline2D:
+    """
+    Кубическая интерполяция центролинии и расстояний до стенок.
+
+    Attributes:
+        branch: исходная ветвь
+        points: центролиния исходной ветви
+        num_points: число точек
+        t_values: параметры узлов (или равномерная сетка [0,1])
+        spline_u: интерполятор u(t)
+        spline_v: интерполятор v(t)
+        spline_dist_left: интерполятор расстояний до левой стенки d_left(t)
+        spline_dist_right: интерполятор расстояний до правой стенки d_right(t)
+    """
+
     def __init__(self, branch: VesselBranch2D) -> None:
+        """Строит четыре кубических сплайна исходя из VesselBranch2D"""
         self.branch = branch
         self.points = branch.centerline
         self.num_points = branch.point_count
@@ -97,6 +161,14 @@ class SplineCenterline2D:
         self.spline_dist_right = CubicSpline(self.t_values, right)
 
     def calculate_at_t(self, t: float) -> CurvePoint2D:
+        """
+        Вычисляет координату прямой при заданном парметре t.
+
+        Args:
+            t: параметр точки на кривой
+        Returns:
+            CurvePoint2D
+        """
         u = self.spline_u(t)
         v = self.spline_v(t)
 
@@ -113,6 +185,19 @@ class SplineCenterline2D:
     def _intersect_line(
         self, A: float, B: float, C: float, t_interval: tuple[float, float]
     ):
+        """
+        Находит корень уравнения пересечения на интервале методом Брента.
+
+        Args:
+            A: коэффициент u
+            B: коэффициент v
+            C: свободный член
+            t_interval: границы интервала параметров.
+
+        Returns:
+            scipy.RootResults если корень найден иначе None.
+        """
+
         def optimization_function(t: float) -> float:
             x, y = self.calculate_at_t(t).coords
             return float(A * x + B * y + C)
@@ -131,7 +216,15 @@ class SplineCenterline2D:
         self,
         line: Line2D,
     ) -> list[CurvePoint2D] | None:
+        """
+        Находит точки пересечения сплайна и прямой по узлам и интервалам смены знака.
 
+        Args:
+            line: Line2D.
+
+        Returns:
+            Список CurvePoint2D по возрастанию t. None если корни не найдены
+        """
         A, B, C = line.get_parameters()
 
         U = self.points[:, 0]
@@ -164,17 +257,6 @@ class SplineCenterline2D:
         if abs(line_values[-1]) <= eps:
             add_root(float(t_points[-1]))
 
-        # finding regular intersections
-
-        # AI proposed comparison method, for very small values TODO: check it
-        # # left_values = line_values[:-1]
-        # # right_values = line_values[1:]
-        # # sign_changed = (
-        # #     ((left_values < 0) & (right_values > 0))
-        # #     | ((left_values > 0) & (right_values < 0))
-        # # )
-        # # validated_indices = np.flatnonzero(sign_changed)
-
         validated_indices = np.where(line_values[:-1] * line_values[1:] < 0)[0]
 
         for t_idx in validated_indices:
@@ -198,6 +280,16 @@ class SplineCenterline2D:
     def find_closest_t(
         self, pixel_point: npt.ArrayLike, num_samples: int = 100
     ) -> float:
+        """
+        Приближенный поиск близжайшей точки сплайна.
+
+        Args:
+            pixel_point: координаты целевого пикселя (2,)
+            num_samples: число точек сетки для параметра t
+
+        Returns:
+            Наилучший найденный параметр t
+        """
         t_steps = np.linspace(0.0, 1.0, num_samples)
         points_2d = np.array([self.calculate_at_t(t).coords for t in t_steps])
 

@@ -2,12 +2,17 @@ ipykernel
 matplotlib
 numpy
 scipy
+pandas
 pyvista[jupyter]
 scikit-learn
 snakeviz
 geomdl
 pytest
 scikit-image
+
+pydicom
+openpyxl
+
 # code analyzers
 pylint
 pydeps

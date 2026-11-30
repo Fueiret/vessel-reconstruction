@@ -5,6 +5,16 @@ import numpy.typing as npt
 def evaluate_projection_dist(
     points: npt.ArrayLike, polyline: npt.ArrayLike
 ) -> npt.NDArray[np.float64]:
+    """
+    Вычисляет квадрат кратчайшего расстояния от каждой точки до наблюдаемой полилинии.
+
+    Args:
+        points: конечный (N,2), N>=1
+        polyline: конечный (M,2), M>=2
+
+    Returns:
+        Массив (N,) квадратов расстояний, px^2
+    """
     points = np.asarray(points, dtype=float)
     polyline = np.asarray(polyline, dtype=float)
 
