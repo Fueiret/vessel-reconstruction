@@ -42,10 +42,22 @@ class ReconstructedVesselTree:
     topology: VesselTopology3D | None
 
     def __post_init__(self):
+        if self.branches is None:
+            raise ValueError("branches must not be None")
+
         branches = tuple(self.branches)
 
         if not branches:
-            raise ValueError("branches list is empty or Nan")
+            raise ValueError("branches must not be empty")
+
+        if not all(isinstance(branch, ReconstructedBranch) for branch in branches):
+            raise TypeError("All branches must be ReconstructedBranch")
+
+        if len({branch.branch_id for branch in branches}) != len(branches):
+            raise ValueError("Branch IDs must be unique")
+
+        if self.topology is not None and not isinstance(self.topology, VesselTopology3D):
+            raise TypeError("Invalid topology type")
 
         object.__setattr__(self, "branches", branches)
 
@@ -69,11 +81,11 @@ class ReconstructionResult:
     diagnostic: ReconstructionDiagnostic | None = None
 
     def __post_init__(self):
-        if self.scene_id is None or self.scene_id.strip() == "":
-            raise ValueError("Scene ID (.scene_id) can't be empty")
+        if not isinstance(self.scene_id, str) or not self.scene_id.strip():
+            raise ValueError("scene_id must be a non-empty string")
 
-        if self.method_id.strip() == "" or self.method_id is None:
-            raise ValueError("Scene ID (.method_id) can't be empty")
+        if not isinstance(self.method_id, str) or not self.method_id.strip():
+            raise ValueError("method_id must be a non-empty string")
 
         if not isinstance(
             self.geometry, (ReconstructedBranch, ReconstructedVesselTree)

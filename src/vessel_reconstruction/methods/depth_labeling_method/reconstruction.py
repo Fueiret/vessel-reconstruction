@@ -274,7 +274,19 @@ class DepthLabelingReconstructor:
         Returns:
             Массив (N,3)
         """
-        return candidates[np.arange(len(depth_labels)), depth_labels]
+        depth_labels = np.asarray(depth_labels)
+        n_points, n_labels, _ = candidates.shape
+
+        if depth_labels.shape != (n_points,):
+            raise ValueError("Invalid depth labels shape")
+
+        if not np.issubdtype(depth_labels.dtype, np.integer):
+            raise TypeError("Depth labels must be integers")
+
+        if np.any(depth_labels < 0) or np.any(depth_labels >= n_labels):
+            raise ValueError("Depth labels are out of range")
+
+        return candidates[np.arange(n_points), depth_labels]
 
     def _build_neighborhood(self, points):
         """

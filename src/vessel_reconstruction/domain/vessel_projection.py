@@ -21,8 +21,8 @@ class VesselProjection:
     vessel_geometry_2d: VesselGeometry2D
 
     def __post_init__(self):
-        if self.projection_id.strip() == "" or self.projection_id is None:
-            raise ValueError("Projection ID (.projection_id) can't be empty")
+        if not isinstance(self.projection_id, str) or not self.projection_id.strip():
+            raise ValueError("projection_id must be a non-empty string")
 
         if not isinstance(self.camera, Camera):
             raise TypeError("camera must be Camera object")

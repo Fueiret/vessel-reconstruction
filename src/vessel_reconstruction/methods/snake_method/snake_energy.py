@@ -93,6 +93,16 @@ class SnakeEnergy:
             E_projection — среднее квадратичное расстояние до наблюдаемой полилинии
             по точкам кривой, суммируемое по камерам.
         """
+        snake_points = np.asarray(snake_points, dtype=np.float64)
+
+        if (
+            snake_points.ndim != 2
+            or snake_points.shape[1] != 3
+            or len(snake_points) < 3
+            or not np.all(np.isfinite(snake_points))
+        ):
+            raise ValueError("snake_points must contain finite (N, 3) points, N >= 3")
+
         num_snaxels = len(snake_points)
 
         segment_lengths = np.linalg.norm(snake_points[1:] - snake_points[:-1], axis=1)
