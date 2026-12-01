@@ -145,7 +145,10 @@ class SplineCenterline2D:
         if self.branch.t_values is None:
             self.t_values = np.linspace(0.0, 1.0, self.num_points)
         else:
-            self.t_values = self.branch.t_values
+            t_values = self.branch.t_values
+
+            # normalize an arbitary parameters t to [0, 1]
+            self.t_values = (t_values - t_values[0]) / (t_values[-1] - t_values[0])
 
         self.spline_u = CubicSpline(self.t_values, self.points[:, 0])
         self.spline_v = CubicSpline(self.t_values, self.points[:, 1])

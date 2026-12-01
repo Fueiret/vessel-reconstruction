@@ -184,7 +184,6 @@ class Camera:
             Объект класса Ray3D в мировой системе координат, с началом в центре камеры.
         """
         point = np.asarray(point_2d, dtype=np.float64)
-        ray_direction = None
 
         if point.shape != (2,):
             raise ValueError("point_2d must have shape (2,)")
@@ -195,14 +194,16 @@ class Camera:
         u, v = point[0], point[1]
         point_homo = np.array([u, v, 1.0])
 
-        P_pseudo_inv = np.linalg.pinv(self.P)
-        point_3d = P_pseudo_inv @ point_homo
+        ray_direction = self.R.T @ np.linalg.solve(self.K, point_homo)
 
-        if abs(point_3d[3]) < 1e-9:
-            ray_direction = point_3d[:3]
-        else:
-            omega = point_3d[3]
-            ray_direction = point_3d[:3] / omega - self.center
+        # P_pseudo_inv = np.linalg.pinv(self.P)
+        # point_3d = P_pseudo_inv @ point_homo
+        #
+        # if abs(point_3d[3]) < 1e-9:
+        #     ray_direction = point_3d[:3]
+        # else:
+        #     omega = point_3d[3]
+        #     ray_direction = point_3d[:3] / omega - self.center
 
         norm = np.linalg.norm(ray_direction)
         if not np.isfinite(norm) or norm < 1e-9:
