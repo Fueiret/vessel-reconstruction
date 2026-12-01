@@ -4,8 +4,8 @@ from ...camera.camera import Camera
 from ...domain.centerline_3d import Centerline3D
 from ...domain.reconstructed_branch import ReconstructedBranch
 from ...domain.reconstruction_result import (
-    ReconstructionResult,
     ReconstructedVesselTree,
+    ReconstructionResult,
 )
 from ...domain.vessel_projection import VesselProjection
 from ...domain.vessel_scene import VesselScene
@@ -206,9 +206,7 @@ class DepthLabelingReconstructor:
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
-            raise ValueError(
-                "Scene must contain at least two projections"
-            )
+            raise ValueError("Scene must contain at least two projections")
 
     def _select_reference_image(
         self, scene: VesselScene, reference_projection_id: str | None

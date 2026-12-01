@@ -327,21 +327,21 @@ class VesselCrossSectionBuilder:
         self, center_point_3d, true_points_3d, tangent, u_axis, v_axis
     ):
         """
-        Строит одно сечение по стенкам в локальной плоскости.
+            Строит одно сечение по стенкам в локальной плоскости.
 
-        Args:
-            center_point_3d: центр (точка на центролинии)
-            true_points_3d: (M,3) или пустой массив
-            tangent: касательная (сейчас не используется)
-            u_axis: первая ось
-            v_axis: вторая ось
+            Args:
+                center_point_3d: центр (точка на центролинии)
+                true_points_3d: (M,3) или пустой массив
+                tangent: касательная (сейчас не используется)
+                u_axis: первая ось
+                v_axis: вторая ось
 
-        Returns:
-            Массив (num_segments,3).
+            Returns:
+                Массив (num_segments,3).
 
-        Notes:
-            При отсутствии точек стенок используется единичная окружность.
-    Ошибки построения NURBS не перехватываются.
+            Notes:
+                При отсутствии точек стенок используется единичная окружность.
+        Ошибки построения NURBS не перехватываются.
         """
         center_point_3d = np.asarray(center_point_3d, dtype=np.float64)
 
@@ -350,7 +350,6 @@ class VesselCrossSectionBuilder:
             wall_points_3d = np.empty((0, 3), dtype=float)
         else:
             wall_points_3d = self._checked_points(true_points_3d, "wall_points_3d", 3)
-
 
         if len(wall_points_3d) == 0:
             contour_points_2d = self._compute_fallback_contour()
@@ -470,9 +469,7 @@ class VesselCrossSectionBuilder:
 
         # Для единичных касательных sin(theta) = ||tau_prev x tau_curr||,
         # cos(theta) = tau_prev @ tau_curr.
-        rotation_sin = np.linalg.norm(
-            rotation_axis
-        )
+        rotation_sin = np.linalg.norm(rotation_axis)
         rotation_cos = np.clip(
             tau_prev @ tau_curr, -1.0, 1.0
         )  # Ограничение из-за погрешностей округления.
@@ -606,7 +603,6 @@ class VesselCrossSectionBuilder:
         init_curve.weights = self.weights
         init_curve.knotvector = self.knotvector
         init_curve.delta = 1 / self.N_ctrls
-
 
         u_values = self._compute_u_points(wall_points_2d)
         M = len(u_values)  # number of measurements
@@ -768,12 +764,10 @@ class VesselCrossSectionBuilder:
         angles = np.arctan2(true_points[:, 1], true_points[:, 0])
         angles = np.where(angles < 0, angles + 2 * np.pi, angles)
 
-
         u_points = angles / (2 * np.pi)
         u_points = np.clip(
             u_points, 0.0, 1.0 - 1e-6
         )  # Не включаем повторную конечную точку замкнутой кривой.
-
 
         return u_points
 

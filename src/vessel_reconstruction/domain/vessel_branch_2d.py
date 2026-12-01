@@ -92,7 +92,6 @@ class VesselBranch2D:
         n_points: int,
         name: str,
     ) -> npt.NDArray[np.float64] | None:
-
         """
         Проверяет расстояния до стенки (N,) и возвращает неизменяемую копию или None.
         """
@@ -122,7 +121,6 @@ class VesselBranch2D:
         self,
         n_points: int,
     ) -> npt.NDArray[np.float64] | None:
-
         """
         Проверяет строго возрастающие параметры (N,) и возвращает неизменяемую копию или None.
         """

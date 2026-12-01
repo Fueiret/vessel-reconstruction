@@ -2,8 +2,8 @@ import numpy as np
 
 from ...domain.reconstructed_branch import Centerline3D, ReconstructedBranch
 from ...domain.reconstruction_result import (
-    ReconstructionResult,
     ReconstructedVesselTree,
+    ReconstructionResult,
 )
 from ...domain.vessel_scene import VesselScene
 from ...geometry.curves import SplineCenterline2D
@@ -67,9 +67,7 @@ class GeometricReconstruction:
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
-            raise ValueError(
-                "Scene must contain at least two projections"
-            )
+            raise ValueError("Scene must contain at least two projections")
 
     def find_corresponding_points(self, scene: VesselScene, branch_id: str):
         """

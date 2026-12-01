@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from .discrete_energy import DiscreteEnergy

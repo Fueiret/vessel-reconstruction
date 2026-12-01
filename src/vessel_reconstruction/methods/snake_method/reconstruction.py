@@ -5,8 +5,8 @@ import numpy as np
 from ...domain.centerline_3d import Centerline3D
 from ...domain.reconstructed_branch import ReconstructedBranch
 from ...domain.reconstruction_result import (
-    ReconstructionResult,
     ReconstructedVesselTree,
+    ReconstructionResult,
 )
 from ...domain.vessel_projection import VesselProjection
 from ...domain.vessel_scene import VesselScene
@@ -76,9 +76,7 @@ class SnakeReconstruction:
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
-            raise ValueError(
-                "Scene must contain at least two projections"
-            )
+            raise ValueError("Scene must contain at least two projections")
 
         if not isinstance(correspondences, SnakeCorrespondences):
             raise TypeError("correspondences must be SnakeCorrespondences")
@@ -127,9 +125,7 @@ class SnakeReconstruction:
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
-            raise ValueError(
-                "Scene must contain at least two projections"
-            )
+            raise ValueError("Scene must contain at least two projections")
 
     def _validate_correspondences(
         self,

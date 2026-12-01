@@ -56,7 +56,9 @@ class ReconstructedVesselTree:
         if len({branch.branch_id for branch in branches}) != len(branches):
             raise ValueError("Branch IDs must be unique")
 
-        if self.topology is not None and not isinstance(self.topology, VesselTopology3D):
+        if self.topology is not None and not isinstance(
+            self.topology, VesselTopology3D
+        ):
             raise TypeError("Invalid topology type")
 
         object.__setattr__(self, "branches", branches)
