@@ -570,9 +570,9 @@ class VesselCrossSectionBuilder:
         if not np.isfinite(mean_radius) or mean_radius < 1e-12:
             raise ValueError("Mean wall radius must be finite and positive")
 
-        initial_cntrl_points = self.base_ctrl_points.copy() * mean_radius
+        initial_ctrl_points = self.base_ctrl_points.copy() * mean_radius
 
-        return initial_cntrl_points
+        return initial_ctrl_points
 
     def _build_nurbs_contour(self, wall_points_2d):
         """
@@ -598,11 +598,11 @@ class VesselCrossSectionBuilder:
                 "Building NURBS cross-sections requires geomdl: pip install geomdl"
             ) from exc
 
-        initial_cntrl_points = self._create_initial_control_points(wall_points_2d)
+        initial_ctrl_points = self._create_initial_control_points(wall_points_2d)
 
         init_curve = NURBS.Curve()
         init_curve.degree = self.degree
-        init_curve.ctrlpts = initial_cntrl_points.tolist()
+        init_curve.ctrlpts = initial_ctrl_points.tolist()
         init_curve.weights = self.weights
         init_curve.knotvector = self.knotvector
         init_curve.delta = 1 / self.N_ctrls
@@ -624,7 +624,7 @@ class VesselCrossSectionBuilder:
 
         # directions of points on vessel wall (v_i)
 
-        directions_2d = self._compute_control_directions(initial_cntrl_points)
+        directions_2d = self._compute_control_directions(initial_ctrl_points)
         independent_directions = directions_2d[:-1]
 
         J_tensor = R_closed[:, :, np.newaxis] * independent_directions[np.newaxis, :, :]
@@ -655,7 +655,7 @@ class VesselCrossSectionBuilder:
 
         # 4. Вычисляем новые координаты контрольных точек по лучам
         optimized_ctrl_points = (
-            initial_cntrl_points + displacements[:, np.newaxis] * directions_2d
+            initial_ctrl_points + displacements[:, np.newaxis] * directions_2d
         )
 
         optimized_curve = NURBS.Curve()
@@ -665,9 +665,9 @@ class VesselCrossSectionBuilder:
         optimized_curve.knotvector = self.knotvector
         optimized_curve.delta = 1 / self.num_segments
 
-        optimized_contour_points_3d = np.asarray(optimized_curve.evalpts)
+        optimized_contour_points_2d = np.asarray(optimized_curve.evalpts)
 
-        return optimized_contour_points_3d[:, :2]
+        return optimized_contour_points_2d[:, :2]
 
     def _to_world_coordinates(self, contour_2d, center_point, u_axis, v_axis):
         """

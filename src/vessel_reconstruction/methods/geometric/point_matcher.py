@@ -16,7 +16,6 @@ class BasePointMatcher(ABC):
     """
 
     F_tensor: np.ndarray
-    scene_ids: list
 
     def __init__(
         self, centerlines: tuple[SplineCenterline2D, ...], F_tensor: np.ndarray
@@ -145,7 +144,7 @@ class GreedyMatcher(BasePointMatcher):
             for idx in remaining_cam_indices:
                 F = self.F_tensor[0, idx]
                 centerline = self.centerlines[idx]
-                candidates = self._find_matching_points_candidats(
+                candidates = self._find_matching_points_candidates(
                     main_point, F, centerline
                 )
 
@@ -234,7 +233,7 @@ class CrossValidationMatcher(BasePointMatcher):
                 continue
 
             last_t = last_valid_candidate.t
-            max_dist = float("inf")
+            best_score = float("inf")
             best_candidate = None
 
             # перебираем кандидатов
@@ -278,9 +277,9 @@ class CrossValidationMatcher(BasePointMatcher):
                 )
 
                 # Выбор глобального минимума на камере по total_score
-                if total_score < max_dist:
+                if total_score < best_score:
                     best_candidate = candidate_point
-                    max_dist = total_score
+                    best_score = total_score
 
             # Если основная проверка не дала кандидата, выбираем по параметру t.
             if best_candidate is None and last_t is not None:
@@ -458,7 +457,7 @@ class CrossValidationMatcher(BasePointMatcher):
             for idx in remaining:
                 F = self.F_tensor[main_cam_idx, idx]
                 centerline = other_centerlines[idx]
-                candidate_points = self._find_matching_points_candidats(
+                candidate_points = self._find_matching_points_candidates(
                     main_point, F, centerline
                 )
                 all_candidates[idx] = (

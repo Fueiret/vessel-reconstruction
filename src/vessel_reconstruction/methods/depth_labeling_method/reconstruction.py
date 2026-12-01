@@ -7,7 +7,6 @@ from ...domain.reconstruction_result import (
     ReconstructionResult,
     ReconstructedVesselTree,
 )
-from ...domain.vessel_branch_2d import VesselBranch2D
 from ...domain.vessel_projection import VesselProjection
 from ...domain.vessel_scene import VesselScene
 from .discrete_energy import DiscreteEnergy

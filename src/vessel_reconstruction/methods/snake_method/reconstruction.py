@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 
 from ...domain.centerline_3d import Centerline3D
@@ -6,6 +8,7 @@ from ...domain.reconstruction_result import (
     ReconstructionResult,
     ReconstructedVesselTree,
 )
+from ...domain.vessel_projection import VesselProjection
 from ...domain.vessel_scene import VesselScene
 from .correspondences import SnakeCorrespondences
 from .optimizer import LBFGSBSnakeOptimizer
@@ -58,7 +61,7 @@ class SnakeReconstruction:
 
     def _prepare_input_data(
         self, scene: VesselScene, correspondences: SnakeCorrespondences
-    ):
+    ) -> tuple[VesselProjection, ...]:
         """
         Проверяет сцену и выбирает проекции, для которых есть соответствия.
 
@@ -246,9 +249,7 @@ class SnakeReconstruction:
         ):
             raise TypeError("Optimizer must return a result with points()")
 
-        if not optimization_result.succes:
-            import warnings
-
+        if not optimization_result.success:
             warnings.warn(
                 f"Snake optimization for branch {branch_id!r} "
                 f"did not converge: "
@@ -257,19 +258,19 @@ class SnakeReconstruction:
                 stacklevel=2,
             )
 
-        optimized_poins = optimization_result.points()
+        optimized_points = optimization_result.points()
 
         if (
-            optimized_poins.ndim != 2
-            or optimized_poins.shape[1] != 3
-            or len(optimized_poins) < 3
-            or not np.all(np.isfinite(optimized_poins))
+            optimized_points.ndim != 2
+            or optimized_points.shape[1] != 3
+            or len(optimized_points) < 3
+            or not np.all(np.isfinite(optimized_points))
         ):
             raise ValueError("Optimizer returned an invalid (N, 3) centerline")
 
         reconstructed_branch = ReconstructedBranch(
             branch_id=branch_id,
-            centerline=Centerline3D(points=optimized_poins),
+            centerline=Centerline3D(points=optimized_points),
             cross_sections=None,
         )
 

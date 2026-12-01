@@ -1,5 +1,7 @@
+import time
+
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import OptimizeResult, minimize
 
 from .snake_3d import Snake3D
 from .snake_energy import SnakeEnergy
@@ -70,7 +72,7 @@ class LBFGSBSnakeOptimizer:
             maxiter: максимальное количество итераций L-BFGS-B оптимизатора
 
         Returns:
-            SnakeOptimizaitonResult с кривой, энергиями, статусом и SciPy-результатом
+            SnakeOptimizationResult с кривой, энергиями, статусом и SciPy-результатом
         """
         if not isinstance(initial_snake, Snake3D):
             raise TypeError("initial_snake must be Snake3D")
@@ -111,8 +113,6 @@ class LBFGSBSnakeOptimizer:
             return energy.evaluate(working_snake)
 
         energies = [objective(initial_snake[1:-1].reshape(-1))]
-
-        import time
 
         start_time = time.perf_counter()
 
@@ -176,15 +176,15 @@ class LBFGSBSnakeOptimizer:
 
         optimized_snake = Snake3D(points=optimized_snake_points)
 
-        return SnakeOptimizaitonResult(
+        return SnakeOptimizationResult(
             optimized_snake=optimized_snake,
             energies=np.asarray(energies),
-            succes=result.success,
+            success=result.success,
             scipy_result=result,
         )
 
 
-class SnakeOptimizaitonResult:
+class SnakeOptimizationResult:
     """
     Контейнер для хранения результата оптимизации активного контура (3D-snake)
 
@@ -192,7 +192,7 @@ class SnakeOptimizaitonResult:
         optimized_snake: Snake3D или None
         energies: история энергии (начальное значение, итерации и, при необходимости, итог),
             не все вычисления целевой функции
-        succes: флаг сходимости
+        success: флаг сходимости
         scipy_result: результат scipy оптимизации, объект scipy.OptimizeResult
     """
 
@@ -200,7 +200,7 @@ class SnakeOptimizaitonResult:
         self,
         optimized_snake: Snake3D | None,
         energies: np.ndarray,
-        succes: bool,
+        success: bool,
         scipy_result,
     ):
         if optimized_snake is not None and not isinstance(optimized_snake, Snake3D):
@@ -211,21 +211,21 @@ class SnakeOptimizaitonResult:
         if energies_array.ndim != 1 or not np.isfinite(energies_array).all():
             raise ValueError("energies must be a finite 1D sequence")
 
-        if not isinstance(succes, (bool, np.bool_)):
-            raise TypeError("succes must be a boolean")
+        if not isinstance(success, (bool, np.bool_)):
+            raise TypeError("success must be a boolean")
 
         if scipy_result is None:
             raise ValueError("scipy_result must be provided")
 
         self.optimized_snake = optimized_snake
         self.energies = energies
-        self.succes = succes
+        self.success = success
         self.scipy_result = scipy_result
 
     def points(self) -> np.ndarray:
         """Возвращает координаты оптимизированной кривой (N,3)."""
         return self.optimized_snake.points
 
-    def result(self) -> np.ndarray:
+    def result(self) -> OptimizeResult:
         """Возвращает результат SciPy."""
         return self.scipy_result

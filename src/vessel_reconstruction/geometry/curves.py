@@ -75,7 +75,7 @@ class Line2D:
         return cls(float(line[0]), float(line[1]), float(line[2]))
 
     @classmethod
-    def find_from_points(cls, point1: npt.ArrayLike, point2: np.ArrayLike) -> Line2D:
+    def find_from_points(cls, point1: npt.ArrayLike, point2: npt.ArrayLike) -> Line2D:
         """
         Строит прямую из двух заданных точек.
 

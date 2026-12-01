@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -18,10 +19,12 @@ class SnakeCorrespondences:
         Строка i на каждой проекции соответствует одной анатомической опоре.
         Массивы копируются и защищаются от изменения; отображение проекций
         после создания доступно только для чтения.
+
+    При создании передается dict; после проверки поле хранит MappingProxyType.
     """
 
     branch_id: str
-    points_by_projection: dict[str, np.ndarray]
+    points_by_projection: Mapping[str, np.ndarray]
 
     def __post_init__(self):
         if not isinstance(self.branch_id, str) or not self.branch_id.strip():

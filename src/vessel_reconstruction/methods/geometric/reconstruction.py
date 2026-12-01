@@ -71,36 +71,6 @@ class GeometricReconstruction:
                 "Scene must contain at least two projections"
             )
 
-    # def _select_branch_id(self, scene: VesselScene):
-    #     return scene.projections[0].vessel_geometry_2d.vessel_branch_2d.branch_id
-    def _select_branch_id(self, scene: VesselScene) -> str:
-        """
-        Проверяет одноветвевой режим и выбрать общий ID.
-
-        Args:
-            scene: сцена
-
-        Returns:
-            Строка ID
-        """
-        branch_ids = []
-
-        for projection in scene.projections:
-            branches = projection.vessel_geometry_2d.branches
-
-            if len(branches) != 1:
-                raise ValueError(
-                    "Single-branch reconstruction requires "
-                    "exactly one branch per projection"
-                )
-
-            branch_ids.append(branches[0].branch_id)
-
-        if len(set(branch_ids)) != 1:
-            raise ValueError("Branch IDs must match across projections")
-
-        return branch_ids[0]
-
     def find_corresponding_points(self, scene: VesselScene, branch_id: str):
         """
         Создает сплайны (SplineCenterline2D) и вычисляет фундаментальный тензор, запускает выбранный алгоритм сопоставления.
