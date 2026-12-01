@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from vessel_reconstruction.methods.depth_labeling_method.discrete_energy import DiscreteEnergy
 from vessel_reconstruction.methods.depth_labeling_method.energy_optimizer import EnergyOptimizer
-from vessel_reconstruction.methods.depth_labeling_method.depth_labeling_reconstructor import DepthLabelingReconstruction
+from vessel_reconstruction.methods.depth_labeling_method.reconstruction import DepthLabelingReconstructor
 from vessel_reconstruction.domain.vessel_branch_2d import VesselBranch2D
 from vessel_reconstruction.domain.vessel_geometry_2d import VesselGeometry2D
 from vessel_reconstruction.domain.vessel_projection import VesselProjection
@@ -101,7 +101,7 @@ def test_icm_beta_zero_is_unary_argmin():
 
 @pytest.mark.parametrize('label', [0,3,7])
 def test_candidate_array_matches_reference_camera_ray(three_cameras,label):
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=200.,dz=30.,num_depth_labels=9)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=200.,dz=30.,num_depth_labels=9)
     pixels=np.array([[300.,210.],[400.,340.]])
     candidates=rec._build_depth_candidates(pixels,three_cameras[0])
     assert candidates.shape==(2,9,3)
@@ -110,13 +110,13 @@ def test_candidate_array_matches_reference_camera_ray(three_cameras,label):
         assert candidates[p,label,2]==pytest.approx(200+30*label)
 
 def test_decode_uses_one_label_per_point():
-    rec=DepthLabelingReconstruction(EnergyOptimizer())
+    rec=DepthLabelingReconstructor(EnergyOptimizer())
     candidates=np.arange(4*5*3).reshape(4,5,3)
     labels=np.array([4,0,3,1])
     np.testing.assert_array_equal(rec._centerline_from_labels(candidates,labels),np.array([candidates[i,l] for i,l in enumerate(labels)]))
 
 def test_neighbor_chain_has_correct_edges_and_caps():
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),smoothness_cap_labels=7.)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),smoothness_cap_labels=7.)
     edges,caps=rec._build_neighborhood(np.zeros((5,2)))
     np.testing.assert_array_equal(edges,[[0,1],[1,2],[2,3],[3,4]])
     np.testing.assert_array_equal(caps,[7.]*4)
@@ -126,7 +126,7 @@ def test_neighbor_chain_has_correct_edges_and_caps():
 
 def test_unary_costs_zero_on_true_grid_candidate(make_scene,three_cameras,truth):
     scene=make_scene(truth,three_cameras)
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=500.,dz=10.,num_depth_labels=8)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=500.,dz=10.,num_depth_labels=8)
     reference=scene.projections[0]
     candidate=rec._build_depth_candidates(reference.vessel_geometry_2d.branches[0].centerline,reference.camera)
     costs=rec._build_unary_costs(scene,reference,candidate)
@@ -137,7 +137,7 @@ def test_unary_costs_zero_on_true_grid_candidate(make_scene,three_cameras,truth)
 
 def test_unary_costs_match_manual_distance_multiple_views(make_scene,three_cameras,truth):
     scene=make_scene(truth,three_cameras)
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=495.,dz=14.,num_depth_labels=4,max_reprojection_error_px=17.)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=495.,dz=14.,num_depth_labels=4,max_reprojection_error_px=17.)
     ref=scene.projections[0]
     candidates=rec._build_depth_candidates(ref.vessel_geometry_2d.branches[0].centerline,ref.camera)
     actual=rec._build_unary_costs(scene,ref,candidates)
@@ -160,37 +160,38 @@ def test_unary_nearest_of_all_secondary_branches(make_scene,three_cameras,truth)
     shifted=centerline+np.array([350.,0.])
     new_geo=VesselGeometry2D([VesselBranch2D('wrong',shifted),VesselBranch2D('correct',centerline)])
     adjusted=VesselScene('s',{},[ref,VesselProjection('secondary',other.camera,new_geo)])
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=500.,dz=10.,num_depth_labels=8)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=500.,dz=10.,num_depth_labels=8)
     cands=rec._build_depth_candidates(ref.vessel_geometry_2d.branches[0].centerline,ref.camera)
     actual=rec._build_unary_costs(adjusted,ref,cands)
     assert actual[0,1]==pytest.approx(0.,abs=1e-8)
 
 def test_reference_selection_and_scene_validation(make_scene,three_cameras,truth):
     scene=make_scene(truth,three_cameras)
-    rec=DepthLabelingReconstruction(EnergyOptimizer())
-    assert rec._select_reference_image(scene) is scene.projections[0]
-    other=DepthLabelingReconstruction(EnergyOptimizer(),reference_projection_id='view_2')
-    assert other._select_reference_image(scene) is scene.projections[2]
-    assert rec._select_reference_branch(scene.projections[0]).branch_id=='main'
-    with pytest.raises(ValueError): DepthLabelingReconstruction(EnergyOptimizer(),reference_projection_id='missing')._select_reference_image(scene)
+    rec=DepthLabelingReconstructor(EnergyOptimizer())
+    assert rec._select_reference_image(scene, None) is scene.projections[0]
+    assert rec._select_reference_image(scene, 'view_2') is scene.projections[2]
+    with pytest.raises(ValueError): rec._select_reference_image(scene, 'missing')
     with pytest.raises(TypeError): rec._validate_scene(object())
     with pytest.raises(ValueError): rec._validate_scene(VesselScene('one',{},[scene.projections[0]]))
 
 def test_depth_labeling_complete_result_and_identity(make_scene,three_cameras,truth):
     scene=make_scene(truth,three_cameras)
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=500.,num_depth_labels=8,dz=10.,beta=0.)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=500.,num_depth_labels=8,dz=10.,beta=0.)
     result=rec.reconstruct(scene)
+    assert len(result.geometry.branches) == 1
+    assert result.geometry.branches[0].branch_id == "main"
     assert result.scene_id=='synthetic'
     assert result.method_id=='depth_labeling'
-    assert result.geometry.branch_id=='main'
-    np.testing.assert_allclose(result.geometry.centerline.points,truth,atol=1e-8)
-    np.testing.assert_allclose(result.geometry.centerline.t_values,np.linspace(0,1,len(truth)))
+    assert result.geometry.branches[0].branch_id=='main'
+    np.testing.assert_allclose(result.geometry.branches[0].centerline.points,truth,atol=1e-8)
+    np.testing.assert_allclose(result.geometry.branches[0].centerline.t_values,np.linspace(0,1,len(truth)))
 
 def test_reconstruction_reference_id_not_first(make_scene,three_cameras,truth):
     scene=make_scene(truth,three_cameras)
     ref=scene.projections[1]
     z=np.array([(ref.camera.R@p+ref.camera.t)[2] for p in truth])
     assert np.allclose(z,np.arange(510,570,10))
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),reference_projection_id='view_1',min_depth=500.,num_depth_labels=8,dz=10.,beta=0.)
-    result=rec.reconstruct(scene)
-    np.testing.assert_allclose(result.geometry.centerline.points,truth,atol=1e-8)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=500.,num_depth_labels=8,dz=10.,beta=0.)
+    branch=rec.reconstruct_branch(scene, 'main', reference_projection_id='view_1')
+    assert branch.branch_id == 'main'
+    np.testing.assert_allclose(branch.centerline.points,truth,atol=1e-8)

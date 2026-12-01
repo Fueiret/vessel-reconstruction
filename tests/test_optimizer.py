@@ -59,7 +59,7 @@ def test_converges_on_known_quadratic_minimum_preserving_endpoints_and_input(ini
     result = LBFGSBSnakeOptimizer(maxfun=1000, ftol=1e-12, gtol=1e-8, eps=1e-8).minimize(
         initial_snake, QuadraticEnergy(), maxiter=80
     )
-    assert result.succes
+    assert result.success
     assert result.scipy_result.success
     assert result.scipy_result.nfev > 0
     assert result.energies.ndim == 1
@@ -93,7 +93,7 @@ def test_scipy_nonconvergence_is_returned_as_status_not_exception(initial_snake,
                                message="STOP: EVALUATION LIMIT",nit=0,nfev=7)
     monkeypatch.setattr(optimizer_module, "minimize", fake_minimize)
     result = LBFGSBSnakeOptimizer().minimize(initial_snake,QuadraticEnergy(),maxiter=1)
-    assert result.succes is False
+    assert result.success is False
     assert result.scipy_result.nfev == 7
     assert "LIMIT" in result.scipy_result.message
     np.testing.assert_array_equal(result.points()[[0,-1]], initial_snake.points[[0,-1]])
@@ -129,11 +129,33 @@ def test_energy_history_records_initial_and_final_values(initial_snake,monkeypat
     np.testing.assert_allclose(result.energies, [2.,1.,.5])
 
 
-@pytest.mark.xfail(strict=True, reason="Existing callback never increments stats['nfev']; reports zero")
-def test_callback_reports_nonzero_evaluations(initial_snake,capfd):
-    LBFGSBSnakeOptimizer(maxfun=300).minimize(initial_snake,QuadraticEnergy(),maxiter=1)
-    output=capfd.readouterr().out
-    # A callback that ran should not falsely report zero evaluations.
-    if "[ITER" not in output:
-        pytest.skip("Optimizer finished without a callback")
-    assert "nfev=0" not in output
+def test_callback_reports_nonzero_evaluations(initial_snake, capfd, monkeypatch):
+    # A deterministic solver double exercises the real objective and callback.
+    # It avoids depending on whether SciPy chooses to call back on a particular run.
+    def fake_minimize(objective, x0, **kwargs):
+        for count in (2, 3):
+            for _ in range(count):
+                value = objective(x0)
+            kwargs["callback"](SimpleNamespace(fun=value))
+        return SimpleNamespace(x=x0.copy(), fun=value, success=True,
+                               message="ok", nit=2, nfev=5)
+
+    monkeypatch.setattr(optimizer_module, "minimize", fake_minimize)
+    result = LBFGSBSnakeOptimizer().minimize(initial_snake, QuadraticEnergy())
+    import re
+    counters = [int(n) for n in re.findall(r"nfev=(\d+)", capfd.readouterr().out)]
+    assert len(counters) == 2
+    assert counters[0] >= 2
+    assert counters[1] - counters[0] == 3
+    assert result.scipy_result.nfev == 5
+
+
+def test_result_stores_validated_energy_array(initial_snake):
+    from vessel_reconstruction.methods.snake_method.optimizer import SnakeOptimizationResult
+    from scipy.optimize import OptimizeResult
+
+    result = SnakeOptimizationResult(initial_snake, [2., 1.], True,
+                                     OptimizeResult(success=True))
+    assert isinstance(result.energies, np.ndarray)
+    np.testing.assert_array_equal(result.energies, [2., 1.])
+    assert isinstance(result.result(), OptimizeResult)

@@ -607,7 +607,7 @@ class VesselCrossSectionBuilder:
         u_values = self._compute_u_points(wall_points_2d)
         M = len(u_values)  # number of measurements
 
-        # COMPUTE LEFT SIDE SYSTEM MATRIX
+        # COMPUTE LEFT HAND SIDE SYSTEM MATRIX
         # basis functions matrix
         R_matrix = self._calculate_nurbs_basis_matrix(u_values)
 

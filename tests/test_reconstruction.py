@@ -65,22 +65,21 @@ def test_reconstruction_preserves_branch_id_shape_and_camera_selection(
                          tuple(p.projection_id for p in energy.selected_projections),
                          initial_snake.points.copy()))
         return SimpleNamespace(points=lambda: initial_snake.points.copy(),
-                               succes=True, scipy_result=SimpleNamespace(success=True))
+                               success=True, scipy_result=SimpleNamespace(success=True))
     monkeypatch.setattr(reconstruction_module.LBFGSBSnakeOptimizer,"minimize",fake_optimize)
     reconstructor=SnakeReconstruction()
     results=[]
     for branch,ids in (("secondary",["p2","p0"]),("main",["p0","p1","p2"])):
         corr=correspondence_factory(scene,branch_id=branch,ids=ids)
-        result=reconstructor.reconstruct(scene,corr)
+        result=reconstructor.reconstruct_branch(scene,corr)
         results.append(result)
-        assert isinstance(result,ReconstructionResult)
-        assert isinstance(result.geometry,ReconstructedBranch)
-        assert result.geometry.branch_id == branch
-        assert result.geometry.centerline.points.shape == (100,3)
-        assert np.isfinite(result.geometry.centerline.points).all()
+        assert isinstance(result,ReconstructedBranch)
+        assert result.branch_id == branch
+        assert result.centerline.points.shape == (100,3)
+        assert np.isfinite(result.centerline.points).all()
     assert captured[0][0:2] == ("secondary",("p0","p2"))
     assert captured[1][0:2] == ("main",("p0","p1","p2"))
-    assert results[0].geometry.branch_id != results[1].geometry.branch_id
+    assert results[0].branch_id != results[1].branch_id
 
 
 def test_real_scipy_pipeline_two_out_of_three_cameras(
@@ -93,22 +92,25 @@ def test_real_scipy_pipeline_two_out_of_three_cameras(
         def minimize(self,initial_snake,energy,maxiter=300):
             return super().minimize(initial_snake,energy,maxiter=1)
     monkeypatch.setattr(reconstruction_module,"LBFGSBSnakeOptimizer",SmallBudgetOptimizer)
-    result=SnakeReconstruction().reconstruct(scene,corr)
-    assert result.geometry.branch_id == "secondary"
-    assert result.geometry.centerline.points.shape == (100,3)
+    result=SnakeReconstruction().reconstruct_branch(scene,corr)
+    assert result.branch_id == "secondary"
+    assert result.centerline.points.shape == (100,3)
     expected_ends=world_points[[0,-1]] + [4.,6.,0.]
-    np.testing.assert_allclose(result.geometry.centerline.points[[0,-1]],expected_ends,atol=1e-6)
+    np.testing.assert_allclose(result.centerline.points[[0,-1]],expected_ends,atol=1e-6)
 
 
 @pytest.mark.xfail(strict=True, reason="ReconstructionResult.diagnostic is still not populated")
-def test_reconstruction_exposes_optimizer_diagnostics(scene,correspondences,monkeypatch):
+def test_reconstruction_exposes_optimizer_diagnostics(scene,correspondence_factory,monkeypatch):
     def fake_optimize(self,initial_snake,energy,maxiter=150):
-        return SimpleNamespace(points=lambda: initial_snake.points.copy(),succes=False,
+        return SimpleNamespace(points=lambda: initial_snake.points.copy(),success=False,
                                energies=np.array([1.,.5]),
                                scipy_result=SimpleNamespace(success=False,nit=1,nfev=10,
                                                              fun=.5,message="Reached budget"))
     monkeypatch.setattr(reconstruction_module.LBFGSBSnakeOptimizer,"minimize",fake_optimize)
-    result=SnakeReconstruction().reconstruct(scene,correspondences)
+    result=SnakeReconstruction().reconstruct(scene, {
+        branch_id: correspondence_factory(scene, branch_id=branch_id)
+        for branch_id in scene.get_branch_ids()
+    })
     assert result.diagnostic is not None
     assert result.diagnostic.success is False
     assert result.diagnostic.function_evaluations == 10

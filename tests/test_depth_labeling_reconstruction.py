@@ -12,8 +12,8 @@ from vessel_reconstruction.methods.depth_labeling_method.discrete_energy import 
 from vessel_reconstruction.methods.depth_labeling_method.energy_optimizer import (
     EnergyOptimizer,
 )
-from vessel_reconstruction.methods.depth_labeling_method.depth_labeling_reconstructor import (
-    DepthLabelingReconstruction,
+from vessel_reconstruction.methods.depth_labeling_method.reconstruction import (
+    DepthLabelingReconstructor,
 )
 
 
@@ -36,7 +36,7 @@ def scene_from_points(points, cameras):
                 vessel_geometry_2d=VesselGeometry2D(
                     branches=[
                         VesselBranch2D(
-                            branch_id=f"branch_{i}",
+                            branch_id="main",
                             centerline=uv,
                             t_values=np.linspace(0, 1, len(uv)),
                         )
@@ -99,11 +99,13 @@ def test_candidate_and_reconstruction_2_views():
         [[x, 20 + 0.5 * x, 600.0] for x in [-25.0, -15.0, -5.0, 5.0, 15.0, 25.0]]
     )
     scene = scene_from_points(pts, cams)
-    rec = DepthLabelingReconstruction(
+    rec = DepthLabelingReconstructor(
         EnergyOptimizer(), min_depth=400, num_depth_labels=31, dz=10, beta=1
     )
     result = rec.reconstruct(scene)
-    actual = result.geometry.centerline.points
+    assert len(result.geometry.branches) == 1
+    assert result.geometry.branches[0].branch_id == "main"
+    actual = result.geometry.branches[0].centerline.points
     print(
         "2views mean max",
         np.linalg.norm(actual - pts, axis=1).mean(),
@@ -122,15 +124,17 @@ def test_reconstruction_3views_vary_depth():
         ]
     )
     scene = scene_from_points(pts, cams)
-    rec = DepthLabelingReconstruction(
+    rec = DepthLabelingReconstructor(
         EnergyOptimizer(), min_depth=500, num_depth_labels=32, dz=10, beta=1
     )
     result = rec.reconstruct(scene)
-    actual = result.geometry.centerline.points
+    assert len(result.geometry.branches) == 1
+    assert result.geometry.branches[0].branch_id == "main"
+    actual = result.geometry.branches[0].centerline.points
     print("3views rmse", np.sqrt(np.mean(np.sum((actual - pts) ** 2, axis=1))))
     np.testing.assert_allclose(actual, pts, atol=1e-8)
     np.testing.assert_allclose(
-        result.geometry.centerline.t_values, np.linspace(0, 1, len(pts))
+        result.geometry.branches[0].centerline.t_values, np.linspace(0, 1, len(pts))
     )
 
 
@@ -138,7 +142,7 @@ def test_invalid_secondary_point_is_capped():
     cams = [camera(), camera(tz=500, angle=0)]
     pts = np.array([[-10.0, 0.0, 700.0], [0.0, 2.0, 700.0], [10.0, 4.0, 700.0]])
     scene = scene_from_points(pts, cams)
-    rec = DepthLabelingReconstruction(
+    rec = DepthLabelingReconstructor(
         EnergyOptimizer(), min_depth=100, num_depth_labels=7, dz=100
     )
     ref = scene.projections[0]
@@ -152,7 +156,7 @@ def test_invalid_secondary_point_is_capped():
 
 
 def test_beta_argument_is_respected():
-    rec = DepthLabelingReconstruction(EnergyOptimizer(), beta=3.5)
+    rec = DepthLabelingReconstructor(EnergyOptimizer(), beta=3.5)
     assert rec.beta == 3.5
 
 

@@ -56,8 +56,8 @@ def test_project_backproject_roundtrip_rotated_translated(angle,depth):
         expected=np.array(pixel)
         ray=camera.backproject_ray(expected)
         assert np.linalg.norm(np.cross(X-ray.origin,ray.direction))<1e-6
-        # Ray line is correct; orientation is documented as a separate known defect.
-        assert np.linalg.norm(np.cross(X-ray.origin,ray.direction))<1e-6
+        # A ray must also point toward the positive-depth point.
+        assert (X - ray.origin) @ ray.direction > 0
 
 def test_projection_matrix_camera_center_and_defensive_copy():
     R=np.eye(3)
@@ -101,7 +101,6 @@ def test_c_arm_parameters_accepts_valid_geometry():
     assert p.sid_mm>p.sod_mm>0
     assert p.image_size==(1024,768)
 
-@pytest.mark.xfail(strict=True, reason="KNOWN BUG: Camera.backproject_ray reverses direction for the principal pixel")
 def test_ray_direction_points_forward_from_camera(pinhole):
     camera=cam(t=np.array([-20.,11.,-35.]))
     ray=camera.backproject_ray([310.,220.])

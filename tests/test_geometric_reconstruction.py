@@ -188,8 +188,10 @@ def test_geometric_reconstruction_greedy(
     )
 
     result = method.reconstruct(scene)
+    assert len(result.geometry.branches) == 1
+    assert result.geometry.branches[0].branch_id == "main"
 
-    reconstructed = result.geometry.centerline.points
+    reconstructed = result.geometry.branches[0].centerline.points
 
     assert len(reconstructed) == len(ground_truth)
 
@@ -225,8 +227,10 @@ def test_geometric_reconstruction_cross_validation(
     )
 
     result = method.reconstruct(scene)
+    assert len(result.geometry.branches) == 1
+    assert result.geometry.branches[0].branch_id == "main"
 
-    reconstructed = result.geometry.centerline.points
+    reconstructed = result.geometry.branches[0].centerline.points
 
     assert len(reconstructed) == len(ground_truth)
 
@@ -236,135 +240,3 @@ def test_geometric_reconstruction_cross_validation(
         atol=1e-6,
         rtol=0,
     )
-
-
-# def test_geometric_reconstruction_point_count_cross_validation():
-#     scene, ground_truth = create_synthetic_scene(
-#         num_points=100,
-#         num_cameras=3,
-#         scene_type="helix",
-#     )
-#
-#     method = GeometricReconstruction(
-#         point_matcher_type="greedy",
-#         point_filtering_mode=None,
-#         build_mesh=False,
-#     )
-#
-#     # matches = method.find_corresponding_points(scene, "main")
-#     #
-#     # print("Shape matches:", matches.shape)
-#     #
-#     # invalid_matches = np.any(
-#     #     ~np.isfinite(matches),
-#     #     axis=(1, 2),
-#     # )
-#     #
-#     # print(
-#     #     "Rows with missing correspondences:",
-#     #     np.where(invalid_matches)[0],
-#     # )
-#     #
-#     # from vessel_reconstruction.methods.geometric.triangulation import triangulate_point
-#     #
-#     # cameras = tuple(p.camera for p in scene.projections)
-#     #
-#     # failed_indices = []
-#     #
-#     # for i, matched_pixels in enumerate(matches):
-#     #     point = triangulate_point(matched_pixels, cameras)
-#     #
-#     #     if point is None:
-#     #         failed_indices.append(i)
-#     #
-#     # print("Failed triangulation:", failed_indices)
-#     #
-#     # failed_idx = int(failed_indices[0])
-#     # print("Correspondences:")
-#     # print(matches[failed_idx])
-#     #
-#     # valid = np.all(np.isfinite(matches[failed_idx]), axis=1)
-#     #
-#     # print("Valid cameras:", valid)
-#     # print("Number of valid cameras:", np.count_nonzero(valid))
-#     #
-#     # for idx in range(75, 82):
-#     #     pixels = matches[idx]
-#     #     valid = np.all(np.isfinite(pixels), axis=1)
-#     #
-#     #     print(
-#     #         f"Point {idx}:",
-#     #         "valid cameras =",
-#     #         np.where(valid)[0],
-#     #     )
-#     #
-#     # idx = 78
-#     #
-#     # for cam_idx, projection in enumerate(scene.projections):
-#     #     branch = projection.vessel_geometry_2d.branches[0]
-#     #
-#     #     print(f"Camera {cam_idx}:")
-#     #     print("Expected:", branch.centerline[idx])
-#     #     print("Matched: ", matches[idx, cam_idx])
-#     #
-#     # from vessel_reconstruction.methods.geometric.epipolar import (
-#     #     compute_fundamental_tensor,
-#     # )
-#     #
-#     # idx = 78
-#     #
-#     # cameras = tuple(projection.camera for projection in scene.projections)
-#     #
-#     # F_tensor = compute_fundamental_tensor(cameras)
-#     #
-#     # main_point = np.array(
-#     #     [
-#     #         *matches[idx, 0],
-#     #         1.0,
-#     #     ]
-#     # )
-#     #
-#     # for cam_idx in (1, 2):
-#     #     F = F_tensor[0, cam_idx]
-#     #
-#     #     # Эпиполярная прямая во второй/третьей камере
-#     #     line = F @ main_point
-#     #
-#     #     # Истинное соответствие известно из синтетического теста
-#     #     expected = (
-#     #         scene.projections[cam_idx].vessel_geometry_2d.branches[0].centerline[idx]
-#     #     )
-#     #
-#     #     expected_h = np.array([*expected, 1.0])
-#     #
-#     #     # Нормированное расстояние от точки до прямой
-#     #     distance = abs(line @ expected_h) / np.linalg.norm(line[:2])
-#     #
-#     #     print(f"Camera {cam_idx}:")
-#     #     print("  Distance to epipolar line:", distance)
-#     #
-#     #     branch = scene.projections[cam_idx].vessel_geometry_2d.branches[0]
-#     #     points_h = np.column_stack(
-#     #         [
-#     #             branch.centerline,
-#     #             np.ones(len(branch.centerline)),
-#     #         ]
-#     #     )
-#     #
-#     #     values = points_h @ line
-#     #
-#     #     print("  Values around index 78:", values[77:80])
-#     #     print("  Signs around index 78:", np.sign(values[77:80]))
-#
-#     result = method.reconstruct(scene)
-#
-#     reconstructed = result.geometry.centerline.points
-#
-#     assert len(reconstructed) == len(ground_truth)
-#
-#     np.testing.assert_allclose(
-#         reconstructed,
-#         ground_truth,
-#         atol=1e-6,
-#         rtol=0,
-#     )

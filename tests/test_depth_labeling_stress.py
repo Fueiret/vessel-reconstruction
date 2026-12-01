@@ -10,7 +10,7 @@ from vessel_reconstruction.domain.vessel_branch_2d import VesselBranch2D
 from vessel_reconstruction.domain.vessel_geometry_2d import VesselGeometry2D
 from vessel_reconstruction.domain.vessel_projection import VesselProjection
 from vessel_reconstruction.domain.vessel_scene import VesselScene
-from vessel_reconstruction.methods.depth_labeling_method.depth_labeling_reconstructor import DepthLabelingReconstruction
+from vessel_reconstruction.methods.depth_labeling_method.reconstruction import DepthLabelingReconstructor
 from vessel_reconstruction.methods.depth_labeling_method.energy_optimizer import EnergyOptimizer
 
 
@@ -45,19 +45,21 @@ def noisy_scene(points,views,seed,noise_px):
 def test_noisy_synthetic_pipeline_numerically_stable(views,noise_px,seed):
     points=vessel_points(12)
     scene=noisy_scene(points,cameras(views),seed,noise_px)
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=500.,num_depth_labels=21,dz=3.,beta=.2)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=500.,num_depth_labels=21,dz=3.,beta=.2)
     result=rec.reconstruct(scene)
-    recovered=result.geometry.centerline.points
+    assert len(result.geometry.branches) == 1
+    assert result.geometry.branches[0].branch_id == "main"
+    recovered=result.geometry.branches[0].centerline.points
     assert recovered.shape==points.shape
     assert np.isfinite(recovered).all()
     assert np.linalg.norm(recovered-points,axis=1).mean()<20.
-    assert result.geometry.centerline.t_values is not None
+    assert result.geometry.branches[0].centerline.t_values is not None
 
 @pytest.mark.parametrize('n_points,n_labels', [(2,2),(2,16),(30,2),(30,24),(75,48)])
 def test_candidate_generation_shapes_scale_with_problem_size(n_points,n_labels):
     pts=np.column_stack((np.linspace(250.,400.,n_points),np.linspace(200.,300.,n_points)))
     cam=cameras(2)[0]
-    rec=DepthLabelingReconstruction(EnergyOptimizer(),min_depth=500.,dz=2.,num_depth_labels=n_labels)
+    rec=DepthLabelingReconstructor(EnergyOptimizer(),min_depth=500.,dz=2.,num_depth_labels=n_labels)
     arr=rec._build_depth_candidates(pts,cam)
     assert arr.shape==(n_points,n_labels,3)
     assert arr.dtype==np.float64
