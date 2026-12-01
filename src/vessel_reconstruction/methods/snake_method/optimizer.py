@@ -115,7 +115,6 @@ class LBFGSBSnakeOptimizer:
         import time
 
         start_time = time.perf_counter()
-        # iteration = 0
 
         stats = {
             "nfev": 0,
@@ -191,7 +190,8 @@ class SnakeOptimizaitonResult:
 
     Attributes:
         optimized_snake: Snake3D или None
-        energies: история энергий
+        energies: история энергии (начальное значение, итерации и, при необходимости, итог),
+            не все вычисления целевой функции
         succes: флаг сходимости
         scipy_result: результат scipy оптимизации, объект scipy.OptimizeResult
     """
@@ -223,9 +223,9 @@ class SnakeOptimizaitonResult:
         self.scipy_result = scipy_result
 
     def points(self) -> np.ndarray:
-        """Возвращиет координаты оптимизированной кривой (N,3)."""
+        """Возвращает координаты оптимизированной кривой (N,3)."""
         return self.optimized_snake.points
 
     def result(self) -> np.ndarray:
-        """Возвращиет результат SciPy."""
+        """Возвращает результат SciPy."""
         return self.scipy_result

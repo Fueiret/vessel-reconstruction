@@ -13,6 +13,11 @@ class SnakeCorrespondences:
         branch_id: ID ветви
         points_by_projection: отображение projection_id -> конечный массив (M,2), M>=2, одинаковое
             M во всех камерах
+
+    Notes:
+        Строка i на каждой проекции соответствует одной анатомической опоре.
+        Массивы копируются и защищаются от изменения; отображение проекций
+        после создания доступно только для чтения.
     """
 
     branch_id: str
@@ -26,7 +31,7 @@ class SnakeCorrespondences:
             raise TypeError("points_by_projection must be dict")
 
         if len(self.points_by_projection.keys()) < 2:
-            raise ValueError("points_by_projection must contain at least 2 projectiosn")
+            raise ValueError("points_by_projection must contain at least 2 projections")
 
         if any(
             not isinstance(key, str) or not key.strip()
@@ -95,7 +100,7 @@ class SnakeCorrespondences:
 
     def get_correspondence(self, index: int) -> dict[str, np.ndarray]:
         """
-        Возвращмет наблюдения одной опорной точки во всех камерах.
+        Возвращает наблюдения одной опорной точки во всех камерах.
 
         Args:
             index: целый индекс в [0,M)

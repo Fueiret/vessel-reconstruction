@@ -158,7 +158,10 @@ class SnakeInitializer:
 
             direction = direction / norm
 
+            # Ортогональная проекция на плоскость, перпендикулярную лучу.
+
             projection = identity - np.outer(direction, direction)
+            # Нормальная система минимизации квадратов расстояний до прямых наблюдения.
             A += projection
             b += projection @ origin
             valid_camera_count += 1
@@ -188,6 +191,10 @@ class SnakeInitializer:
 
         Returns:
             Массив (num_points,3)
+
+        Notes:
+            Передискретизация выполняется по накопленной длине полилинии.
+            Начальная и конечная точки сохраняются.
         """
         points = np.asarray(points, dtype=np.float64)
 

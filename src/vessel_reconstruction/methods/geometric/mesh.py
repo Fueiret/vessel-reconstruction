@@ -11,7 +11,8 @@ class VesselMeshReconstructor:
     def create_tube_mesh(
         cross_sections: CrossSectionsSet, close_caps: bool = False
     ) -> VesselMesh:
-        """Соединить соседние кольца треугольниками.
+        """
+        Соединить соседние кольца треугольниками.
 
         Args:
             cross_sections: минимум два кольца одинаковой формы
@@ -19,6 +20,10 @@ class VesselMeshReconstructor:
 
         Returns:
             VesselMesh с (R*M,3) вершинами и (2*(R-1)*M,3) гранями.
+
+        Notes:
+            Соседние кольца должны иметь согласованный порядок вершин.
+            Поверхность открыта на концах: close_caps пока не реализован.
         """
         rings = [section.contour_points for section in cross_sections.sections]
         if len(rings) < 2:

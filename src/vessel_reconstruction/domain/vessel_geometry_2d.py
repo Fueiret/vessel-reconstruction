@@ -39,7 +39,7 @@ class VesselGeometry2D:
         Args:
             branch_id: ID ветви.
         Returns:
-            VesselBranch2D  если найено, None иначе
+            VesselBranch2D  если найдено, None иначе
         """
         for branch in self.branches:
             if branch.branch_id == branch_id:

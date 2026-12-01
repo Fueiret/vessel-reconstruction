@@ -22,7 +22,7 @@ class VesselCrossSectionBuilder:
         degree: степень 2
         N_ctrls: 17 контрольных точек с совпадающими концами
         knotvector: вектор из 20 узлов
-        weights: ветор из 17 рациональных весов
+        weights: вектор из 17 рациональных весов
         base_ctrl_points: шаблон единичного круга (17,2).
     """
 
@@ -46,6 +46,8 @@ class VesselCrossSectionBuilder:
         self.num_segments = num_segments
         self.alpha = alpha
 
+        # Единичная окружность: рациональный квадратичный B-сплайн из восьми дуг по 45°.
+        # Первая и последняя контрольные точки совпадают для замыкания.
         self.tan225 = math.tan(math.radians(22.5))
         self.cos45 = math.cos(math.radians(45.0))
         self.w = math.cos(math.radians(22.5))
@@ -130,6 +132,10 @@ class VesselCrossSectionBuilder:
 
         Returns:
             CrossSectionsSet с одним сечением на точку
+
+        Notes:
+            Касательные оцениваются конечными разностями; базис переносится вдоль кривой.
+            Стенки восстанавливаются приближенно по осевой глубине и K[0,0].
         """
         if not isinstance(centerline_3d, Centerline3D):
             raise TypeError("centerline_3d must be a Centerline3D")
@@ -208,6 +214,7 @@ class VesselCrossSectionBuilder:
                             f"{name} must be a finite non-negative distance, got {distance!r}"
                         )
 
+                # Приближенный перевод пиксельных расстояний в мировые единицы.
                 scale_factor = z_depth / focal_length_px
 
                 if not np.isfinite(scale_factor) or scale_factor <= 0:
@@ -219,6 +226,7 @@ class VesselCrossSectionBuilder:
                 dr_in_mm = dr_in_px * scale_factor
 
                 view_dir = p_3d - cam.center
+                # Направление к стенке перпендикулярно касательной и направлению наблюдения.
                 side_vec = np.cross(tau, view_dir)
                 side_vec_norm = np.linalg.norm(side_vec)
 
@@ -330,6 +338,10 @@ class VesselCrossSectionBuilder:
 
         Returns:
             Массив (num_segments,3).
+
+        Notes:
+            При отсутствии точек стенок используется единичная окружность.
+    Ошибки построения NURBS не перехватываются.
         """
         center_point_3d = np.asarray(center_point_3d, dtype=np.float64)
 
@@ -339,11 +351,10 @@ class VesselCrossSectionBuilder:
         else:
             wall_points_3d = self._checked_points(true_points_3d, "wall_points_3d", 3)
 
-        # u_axis, v_axis = self._compute_local_basis(tangent) # no need no more
 
         if len(wall_points_3d) == 0:
             contour_points_2d = self._compute_fallback_contour()
-            # print(f"I build fallback contour, center_point = {center_point_3d}")
+
         else:
             wall_points_2d = self._to_local_coordinates(
                 center_point_3d,
@@ -373,7 +384,8 @@ class VesselCrossSectionBuilder:
 
     def _compute_basis_sequence(self, tangents) -> tuple[np.ndarray, np.ndarray]:
         """
-        Строит согласованные поперечные базисы вдоль центролинии.
+        Строит согласованные поперечные базисы последовательным переносом
+        начального базиса вдоль центролинии.
         Args:
             tangents: непустой массив (N,3) нормированных касательных
 
@@ -414,11 +426,12 @@ class VesselCrossSectionBuilder:
 
         norm = np.linalg.norm(tangent)
         if not np.all(np.isfinite(tangent)) or norm < eps:
-            raise ValueError("tangent mist be non-zero")
+            raise ValueError("tangent must be non-zero")
 
         tangent /= norm
 
-        # choosing the less colinear vector from i, j, k
+        # Выбираем ось, наименее сонаправленную с касательной,
+        # чтобы избежать вырожденного векторного произведения.
         axes = np.eye(3)
         support_vector = axes[np.argmin(np.abs(axes @ tangent))]
 
@@ -446,18 +459,23 @@ class VesselCrossSectionBuilder:
 
         Returns:
             u_next, v_next - перенесённый базис
+
+        Notes:
+            Используется формула Родрига. Противоположные касательные
+            не задают однозначный минимальный поворот.
         """
         eps = 1e-12
         rotation_axis = np.cross(tau_prev, tau_curr)
         rotation_axis_norm = np.linalg.norm(rotation_axis)
 
-        # if tangents are normolized
+        # Для единичных касательных sin(theta) = ||tau_prev x tau_curr||,
+        # cos(theta) = tau_prev @ tau_curr.
         rotation_sin = np.linalg.norm(
             rotation_axis
-        )  # rotation_axis = (tau_prev, tau_curr)
+        )
         rotation_cos = np.clip(
             tau_prev @ tau_curr, -1.0, 1.0
-        )  # to avoid computer errors
+        )  # Ограничение из-за погрешностей округления.
 
         if rotation_sin < eps:
             if rotation_cos < eps:
@@ -473,6 +491,7 @@ class VesselCrossSectionBuilder:
             # векторное произведение можно представить как умножение на эту матрицу
             K = np.array([[0, -k_z, k_y], [k_z, 0, -k_x], [-k_y, k_x, 0]])
 
+            # Минимальный поворот по формуле Родрига.
             rotation_matrix = (
                 np.eye(3) + rotation_sin * K + (1 - rotation_cos) * (K @ K)
             )
@@ -496,6 +515,9 @@ class VesselCrossSectionBuilder:
 
         Returns:
             Массив (num_segments,2)
+
+        Notes:
+            Радиус равен единице в мировых единицах; это не оценка анатомического радиуса.
         """
         t = np.linspace(0, 2 * np.pi, self.num_segments + 1)[:-1]
         # fallback contour (circle with radius=1)
@@ -532,7 +554,7 @@ class VesselCrossSectionBuilder:
 
     def _create_initial_control_points(self, wall_points_2d):
         """
-        Масштабирует круговой шаблон по среднему растоянию стенок.
+        Масштабирует круговой шаблон по среднему расстоянию стенок до центра.
 
         Args:
             wall_points_2d: непустой (M,2)
@@ -561,6 +583,10 @@ class VesselCrossSectionBuilder:
 
         Returns:
             Локальные точки дискретизированной кривой (S,2), ожидается S=num_segments
+
+        Notes:
+            Контрольные точки смещаются радиально; замыкание учитывается в линейной системе.
+            Регуляризация Тихонова добавляет alpha^2 * ||delta||^2 к квадрату невязки.
         """
         wall_points_2d = self._checked_points(
             wall_points_2d, "wall_points_2d", 2, min_count=1
@@ -581,10 +607,9 @@ class VesselCrossSectionBuilder:
         init_curve.knotvector = self.knotvector
         init_curve.delta = 1 / self.N_ctrls
 
-        # [0, 0.0833, 0.16666, 0.25, 0.5, 0.58333, 0.6666, 0.75]
-        # TODO: calculate vector by true_points vector
+
         u_values = self._compute_u_points(wall_points_2d)
-        M = len(u_values)  # num measurments
+        M = len(u_values)  # number of measurements
 
         # COMPUTE LEFT SIDE SYSTEM MATRIX
         # basis functions matrix
@@ -593,21 +618,24 @@ class VesselCrossSectionBuilder:
         # N_ctrls - 1, т.к. Q16 жестко связана с Q0
         J_matrix = np.zeros((2 * M, self.N_ctrls - 1))
 
+        # Объединяем вклады совпадающих первой и последней контрольных точек.
         R_closed = R_matrix[:, :-1].copy()
         R_closed[:, 0] += R_matrix[:, -1]
 
         # directions of points on vessel wall (v_i)
-        # TODO: separate to function
+
         directions_2d = self._compute_control_directions(initial_cntrl_points)
         independent_directions = directions_2d[:-1]
 
         J_tensor = R_closed[:, :, np.newaxis] * independent_directions[np.newaxis, :, :]
 
         J_matrix = J_tensor.transpose(0, 2, 1).reshape(2 * M, self.N_ctrls - 1)
+        # Регуляризация Тихонова ограничивает радиальные смещения.
+        # В расширенной системе вес квадрата нормы смещений равен alpha**2.
         regularization_matrix = self.alpha * np.eye(self.N_ctrls - 1)
         system_matrix = np.vstack([J_matrix, regularization_matrix])
 
-        # RIGHT HAND SITE part computation
+        # RIGHT-HAND SIDE part computation
         b_vector = np.zeros(2 * M)
 
         # same points on initial curve as points from real points on wall
@@ -679,7 +707,7 @@ class VesselCrossSectionBuilder:
             u_points: непустой (M,) в [0,1]
 
         Returns:
-            R_matrix (M,17)
+            R_matrix (M,17): строки соответствуют параметрам, столбцы — контрольным точкам.
         """
         try:
             from geomdl import helpers
@@ -723,26 +751,6 @@ class VesselCrossSectionBuilder:
 
         return R_matrix
 
-    # def _compute_u_points(self, true_points):
-    #     """Приближённо сопоставить точкам параметры NURBS по полярному углу (первая, перекрытая версия).
-    #
-    #     Args:
-    #         true_points: локальные точки (M,2).
-    #
-    #     Returns:
-    #         Массив параметров (M,).
-    #     """
-    #     angles = np.arctan2(true_points[:, 1], true_points[:, 0])
-    #     angles = np.where(angles < 0, angles + 2 * np.pi, angles)
-    #     # print(angles * 180 / np.pi)
-    #     u_points = angles / (2 * np.pi)
-    #     u_points = np.clip(
-    #         u_points, 0.0, 1.0 - 1e-6
-    #     )  # Сразу защитит от сюрпризов float в будущем
-    #     # u_points = np.sort(u_points)
-    #
-    #     return u_points
-
     def _compute_u_points(self, true_points):
         """
         Приближённо сопоставляет точкам параметры NURBS по полярному углу.
@@ -760,13 +768,12 @@ class VesselCrossSectionBuilder:
         angles = np.arctan2(true_points[:, 1], true_points[:, 0])
         angles = np.where(angles < 0, angles + 2 * np.pi, angles)
 
-        # print(angles * 180 / np.pi)
 
         u_points = angles / (2 * np.pi)
         u_points = np.clip(
             u_points, 0.0, 1.0 - 1e-6
-        )  # Сразу защитит от сюрпризов float в будущем
-        # u_points = np.sort(u_points)
+        )  # Не включаем повторную конечную точку замкнутой кривой.
+
 
         return u_points
 

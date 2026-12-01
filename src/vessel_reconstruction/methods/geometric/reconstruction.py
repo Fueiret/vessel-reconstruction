@@ -17,7 +17,7 @@ from .triangulation import triangulate_point
 
 class GeometricReconstruction:
     """
-    Конвейер геометрической реконструкции одной ветви: соответствия, опциональный RANSAC, триангуляция и опциональная поверхность.
+    Конвейер независимой геометрической реконструкции ветвей: соответствия, опциональный RANSAC, триангуляция и опциональная поверхность.
 
     Attributes:
         method_id: "geometric"
@@ -68,7 +68,7 @@ class GeometricReconstruction:
 
         if scene.get_projections_count() < 2:
             raise ValueError(
-                "There is not enough projections in scene, Requires at least 2 projections"
+                "Scene must contain at least two projections"
             )
 
     # def _select_branch_id(self, scene: VesselScene):
@@ -110,7 +110,7 @@ class GeometricReconstruction:
             branch_id: ID общей ветви
 
         Returns:
-            Массив соответствий (N,C,2)
+            Массив соответствий (N,C,2) в порядке камер сцены, NaN для пропусков
         """
         cameras = tuple(projection.camera for projection in scene.projections)
 
@@ -137,7 +137,7 @@ class GeometricReconstruction:
             scene: сцена, сейчас не используется
 
         Returns:
-            Исходный массив без фильтра или копия после RANSAC
+            Исходный массив без фильтра или копия после RANSAC той же формы
         """
         if self.point_filtering_mode is None:
             return corr_points
@@ -155,7 +155,7 @@ class GeometricReconstruction:
             scene: камеры в том же порядке
 
         Returns:
-            Centerline3D без t_values
+            Centerline3D без t_values; точки, которые не удалось триангулировать, пропускаются
         """
         cameras = tuple(projection.camera for projection in scene.projections)
 
@@ -168,19 +168,24 @@ class GeometricReconstruction:
                 points.append(point_3d)
 
         if len(points) < 2:
-            raise ValueError("Not enough trianhulated points to create Centerline3D")
+            raise ValueError("Not enough triangulated points to create Centerline3D")
 
         return Centerline3D(points=np.asarray(points))
 
     def reconstruct(self, scene: VesselScene) -> ReconstructionResult:
         """
-        Выполняет геометрическую реконструкцию и упаковывает результат.
+        Выполняет независимую геометрическую реконструкцию всех ветвей сцены.
 
         Args:
-            scene: входная сцена
+            scene: входная сцена с откалиброванными проекциями.
 
         Returns:
-            ReconstructionResult с ветвью, опционально сечения и mesh
+            ReconstructionResult с ReconstructedVesselTree; каждая ветвь
+            содержит центролинию и, опционально, сечения и mesh.
+
+        Notes:
+            Топология дерева не восстанавливается.
+            При невозможности восстановления одной ветви реконструкция прерывается.
         """
         self._validate_scene(scene)
 
@@ -205,14 +210,19 @@ class GeometricReconstruction:
         self, scene: VesselScene, branch_id: str
     ) -> ReconstructedBranch:
         """
-        Выполняет геометрическую реконструкцию одной ветви и упаковывает результат.
+        Выполняет геометрическую реконструкцию заданной ветви.
+        Используются только проекции, на которых наблюдается эта ветвь.
 
         Args:
-            scene: входная сцена
-            branch_id: ID выбранной ветви
+            scene: входная сцена.
+            branch_id: ID восстанавливаемой ветви.
 
         Returns:
-            ReconstructionResult выбранной ветви, опционально сечения и mesh
+            ReconstructedBranch с центролинией и, опционально, сечениями и mesh.
+
+        Raises:
+            ValueError: ветвь наблюдается менее чем на двух проекциях
+                или не удалось восстановить достаточно пространственных точек.
         """
         self._validate_scene(scene)
 

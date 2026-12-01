@@ -81,10 +81,17 @@ class SnakeEnergy:
         Вычисление энергии текущих координат активной кривой.
 
         Args:
-            snake_points: ожидается числовой ndarray (N,3), N>=3 для оптимизатора
+            snake_points: числовой ArrayLike формы (N,3), N>=3
 
         Returns:
             Конечное значение энергии
+
+        Notes:
+            E = alpha * E_uniform + beta * E_smooth + gamma * E_projection.
+            E_uniform — сумма квадратов отклонений длин сегментов от среднего;
+            E_smooth — сумма квадратов вторых разностей координат.
+            E_projection — среднее квадратичное расстояние до наблюдаемой полилинии
+            по точкам кривой, суммируемое по камерам.
         """
         num_snaxels = len(snake_points)
 

@@ -1,4 +1,4 @@
-# AI proposed
+
 import numpy as np
 
 from .discrete_energy import DiscreteEnergy
@@ -10,6 +10,9 @@ class EnergyOptimizer:
 
     Attributes:
         max_iterations: максимальное число полных проходов по всем узлам
+
+    Notes:
+        ICM выполняет локальное улучшение и не гарантирует глобальный минимум.
     """
 
     def __init__(self, max_iterations: int = 100):

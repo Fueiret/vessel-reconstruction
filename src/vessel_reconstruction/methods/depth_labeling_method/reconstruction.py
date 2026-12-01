@@ -15,11 +15,12 @@ from .discrete_energy import DiscreteEnergy
 
 class DepthLabelingReconstructor:
     """
-    Реализация алгоритма восстановление одной центролинии путем выбора дискретной глубины для каждого пикселя опорной проекции.
+    Адаптированный метод Liao et al. для восстановления центролиний
+    путем дискретной разметки глубины. Каждая ветвь восстанавливается
+    независимо относительно собственной опорной проекции.
 
     Attributes:
         optimizer: объект с minimize(DiscreteEnergy)
-        reference_projection_id: ID опорной камеры или None
         method_id: "depth_labeling"
         beta: вес сглаживания
         min_depth: начальная осевая глубина, мм
@@ -27,12 +28,14 @@ class DepthLabelingReconstructor:
         dz: шаг глубины в мм
         max_reprojection_error_px: предел штрафа репроекции в пикселях
         smoothness_cap_labels: предел разности меток на ребре
+
+    Notes:
+        Совместная оптимизация ветвей и восстановление топологии не выполняются.
     """
 
     def __init__(
         self,
         optimizer,
-        # reference_projection_id: str | None = None,
         *,
         beta: float = 1.0,
         min_depth: float = 100.0,
@@ -42,7 +45,6 @@ class DepthLabelingReconstructor:
         smoothness_cap_labels: float = 50.0,
     ):
         self.optimizer = optimizer
-        # self.reference_projection_id = reference_projection_id
         self.method_id = "depth_labeling"
 
         self.beta = beta
@@ -91,13 +93,13 @@ class DepthLabelingReconstructor:
 
     def reconstruct(self, scene: VesselScene) -> ReconstructionResult:
         """
-        Полный конвейер восстановления центролинии.
+        Независимое восстановление центролиний всех ветвей сцены.
 
         Args:
             scene: сцена с минимум двумя проекциями.
 
         Returns:
-            ReconstructionResult (без сечений и 3D-мeша)
+            ReconstructionResult с ReconstructedVesselTree (без сечений и mesh)
 
         Notes:
             Если одну из ветвей восстановить невозможно, реконструкция прерывается.
@@ -130,17 +132,16 @@ class DepthLabelingReconstructor:
         reference_projection_id: str | None = None,
     ) -> ReconstructedBranch:
         """
-        Полный конвейер восстановления центролинии заданной ветви.
+        Восстанавливает центролинию заданной ветви методом разметки глубины.
 
         Args:
-            scene: сцена с минимум двумя проекциями.
+            scene: входная сцена с откалиброванными проекциями.
             branch_id: ID восстанавливаемой ветви.
             reference_projection_id: ID опорной проекции или None.
-                Если None, используется значение из конструктора.
-                Если оно также None, выбирается первая доступная проекция ветви.
+                Если None, выбирается первая доступная проекция ветви.
 
         Returns:
-            ReconstructionResult (без сечений и 3D-мeша)
+            ReconstructedBranch без сечений и mesh.
         """
         self._validate_scene(scene)
 
@@ -156,7 +157,6 @@ class DepthLabelingReconstructor:
                 "reference_projection_id must be a non-empty string or None"
             )
 
-        # select reference image and image
         reference_image = self._select_reference_image(
             branch_scene, reference_projection_id
         )
@@ -165,7 +165,6 @@ class DepthLabelingReconstructor:
         if branch is None:
             raise ValueError(f"Branch {branch_id!r} is missing on reference projection")
 
-        # get points from selected reference image
         reference_points = branch.centerline
 
         candidates_3d = self._build_depth_candidates(
@@ -201,22 +200,27 @@ class DepthLabelingReconstructor:
         return reconstructed_branch
 
     def _validate_scene(self, scene: VesselScene):
+        """
+        Проверяет тип сцены и наличие минимум двух проекций.
+        """
         if not isinstance(scene, VesselScene):
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
             raise ValueError(
-                "There is not enough projections in scene, Requires at least 2 projections"
+                "Scene must contain at least two projections"
             )
 
     def _select_reference_image(
         self, scene: VesselScene, reference_projection_id: str | None
     ) -> VesselProjection:
         """
-        Выбирает опорную проекцию по ID или первую.
-        TODO: Сделать выбор опорной проекции более осмысленным.
+        Выбирает опорную проекцию по ID или первую доступную.
+
         Args:
             scene: входная сцена.
+            reference_projection_id: ID опорной проекции или None.
+
         Returns:
             VesselProjection.
         """
@@ -240,6 +244,9 @@ class DepthLabelingReconstructor:
             camera: опорная Camera
         Returns:
             Массив (N,L,3)
+
+        Notes:
+            Метка l соответствует осевой глубине min_depth + l * dz относительно опорной камеры.
         """
         n_points = len(points)
         n_labels = self.num_depth_labels
@@ -302,17 +309,25 @@ class DepthLabelingReconstructor:
         branch_id: str | None = None,
     ) -> np.ndarray:
         """
-        Вычисляет стоимости кандидатов по другим проекциям.
+        Вычисляет унарные стоимости кандидатов по дополнительным проекциям.
+
         Args:
-            scene: входная сцена
-            reference_image: исключаемая опорная проекция
-            candidates_3d: (N,L,3).
-            branch_id: ID ветви. Если None, учитываются все центролинии.
-                Проекции без указанной ветви не учитываются.
+            scene: входная сцена.
+            reference_image: исключаемая опорная проекция.
+            candidates_3d: массив кандидатов (N,L,3).
+            branch_id: ID ветви или None для всех центролиний.
+                Проекции без указанной ветви пропускаются.
+
         Returns:
-            Матрица (N,L) средних ограниченных расстояний в пикселях.
+            Матрица унарных стоимостей (N,L) в пикселях.
+
+        Notes:
+            Стоимость — среднее ограниченное расстояние до ближайших
+            дискретных точек наблюдаемых центролиний. Кандидаты с
+            неположительной или слишком малой глубиной получают максимальный штраф.
+            Усреднение выполняется по использованным дополнительным проекциям.
         """
-        # TODO: separate to functions project_condidates and distance_to_centerline
+        # TODO: separate projection and distance calculations
         n_points, n_labels, _ = candidates_3d.shape
 
         unary_costs = np.zeros(
@@ -354,6 +369,7 @@ class DepthLabelingReconstructor:
 
                     depth_camera = (camera.R @ candidate_3d + camera.t)[2]
 
+                    # Невидимый кандидат получает максимальный штраф.
                     if depth_camera <= 1e-10:
                         unary_costs[point_idx, label_idx] += (
                             self.max_reprojection_error_px
@@ -377,6 +393,7 @@ class DepthLabelingReconstructor:
         if used_projections == 0:
             raise ValueError("No additional observations for unary costs")
 
+        # Усредняем только по проекциям с доступными наблюдениями.
         unary_costs /= used_projections
 
         return unary_costs

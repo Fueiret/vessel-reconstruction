@@ -10,7 +10,7 @@ def triangulate_point(
     cameras: tuple[Camera, ...] | list[Camera],
 ) -> npt.NDArray[np.float64] | None:
     """
-    Восстанавливет точку в глобальной системе координат методом наименьших квадратов расстояний до прямых наблюдения.
+    Восстанавливает точку в глобальной системе координат методом наименьших квадратов расстояний до прямых наблюдения.
 
     Args:
         points_2d: (C,2), отсутствующие наблюдения NaN
@@ -50,7 +50,10 @@ def triangulate_point(
             continue
         direction = direction / norm
 
+        # Ортогональная проекция на плоскость, перпендикулярную лучу.
+
         projection = identity - np.outer(direction, direction)
+        # Нормальная система минимизации квадратов расстояний до прямых наблюдения.
         A += projection
         b += projection @ origin
         valid_camera_count += 1

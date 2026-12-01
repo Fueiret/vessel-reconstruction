@@ -8,7 +8,7 @@ from .vessel_mesh import VesselMesh
 @dataclass(frozen=True)
 class ReconstructedBranch:
     """
-    Результат реконструкции одной ветви. Задание поверхности необязательно.
+    Результат реконструкции одной ветви. Сечения и поверхность необязательны.
 
     Attributes:
         branch_id: ID ветви
