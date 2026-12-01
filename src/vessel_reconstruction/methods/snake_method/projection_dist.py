@@ -23,14 +23,14 @@ def evaluate_projection_dist(
 
     if polyline.ndim != 2 or polyline.shape[1] != 2 or len(polyline) < 2:
         raise ValueError(
-            f"polyline must have shape (N, 2), N >= 1; got {polyline.shape}"
+            f"polyline must have shape (M, 2), M >= 2; got {polyline.shape}"
         )
 
     if not np.all(np.isfinite(points)):
-        raise ValueError("points must have be finite")
+        raise ValueError("points must be finite")
 
     if not np.all(np.isfinite(polyline)):
-        raise ValueError("polyline must have be finite")
+        raise ValueError("polyline must be finite")
 
     a = polyline[:-1]
     b = polyline[1:]
@@ -42,7 +42,9 @@ def evaluate_projection_dist(
     ap = points[:, None, :] - a[None, :, :]
 
     t = np.sum(ap * ab[None, :, :], axis=2)
+    # Защита от деления на ноль на вырожденных отрезках.
     t /= np.maximum(ab2[None, :], 1e-12)
+    # Ограничиваем параметр, чтобы искать ближайшую точку отрезка, а не прямой.
     t = np.clip(t, 0.0, 1.0)
 
     nearest = a[None, :, :] + t[..., None] * ab[None, :, :]
@@ -56,6 +58,6 @@ def evaluate_projection_dist(
         raise ValueError("Distance calculation returned an unexpected shape")
 
     if not np.all(np.isfinite(distances2)) or np.any(distances2 < 0.0):
-        raise ValueError("Distance calculation profuced invalid squared distances")
+        raise ValueError("Distance calculation produced invalid squared distances")
 
     return np.min(distances2, axis=1)

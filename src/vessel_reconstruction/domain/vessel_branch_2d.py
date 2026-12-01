@@ -11,10 +11,11 @@ class VesselBranch2D:
 
     Attributes:
         branch_id: ID ветви
-        centerline: набор из (N,2) пикселей, задающий цетральную линию на проекции.
+        centerline: упорядоченные координаты центролинии (N,2) в пикселях,
+            от начала к концу ветви.
         t_values: строго возрастающие параметры (N,) (необязательно)
         left_distances: расстояния от центральных точек в centerline до левой стенки (N,), пиксели или None
-        right_distances: аналогично до правой стенки. Стороны зависят от принятой ориентации ветви.
+        right_distances: аналогично до правой стенки. Стороны определяются направлением обхода центролинии.
 
     Notes:
         методы _validate*() проверяют соответствующие поля.
@@ -54,13 +55,14 @@ class VesselBranch2D:
         object.__setattr__(self, "left_distances", left_distances)
         object.__setattr__(self, "right_distances", right_distances)
 
-    # Branch ID validation
     def _validate_branch_id(self) -> None:
         if not isinstance(self.branch_id, str) or not self.branch_id.strip():
             raise ValueError("branch_id must be a non-empty string")
 
-    # Centerline validation
     def _prepare_centerline(self) -> npt.NDArray[np.float64]:
+        """
+        Проверяет и возвращает независимую неизменяемую копию центролинии (N,2).
+        """
         centerline = np.array(
             self.centerline,
             dtype=np.float64,
@@ -84,14 +86,15 @@ class VesselBranch2D:
 
         return centerline
 
-    # Distances validation
     @staticmethod
     def _prepare_distances(
         values: npt.ArrayLike | None,
         n_points: int,
         name: str,
     ) -> npt.NDArray[np.float64] | None:
-
+        """
+        Проверяет расстояния до стенки (N,) и возвращает неизменяемую копию или None.
+        """
         if values is None:
             return None
 
@@ -114,12 +117,13 @@ class VesselBranch2D:
 
         return distances
 
-    # Parameterization validation
     def _prepare_t_values(
         self,
         n_points: int,
     ) -> npt.NDArray[np.float64] | None:
-
+        """
+        Проверяет строго возрастающие параметры (N,) и возвращает неизменяемую копию или None.
+        """
         if self.t_values is None:
             return None
 

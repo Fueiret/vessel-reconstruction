@@ -15,6 +15,12 @@ class SceneLoader:
     """
     Загрузчик старого JSON-формата в доменную модель сцены;
     создаёт одну ветвь main на камеру.
+
+    Notes:
+        JSON содержит cameras.count, cameras.camera_1 ... camera_N с K, R, t
+        и необязательной P; vessels_2d.camera_1 ... camera_N содержат points
+        и необязательные dist_left, dist_right. Несколько ветвей на камеру
+        в этом формате пока не поддерживаются.
     """
 
     def load(self, path: str | Path) -> VesselScene:
@@ -52,7 +58,10 @@ class SceneLoader:
         self,
         data: dict[str, Any],
     ) -> tuple[VesselProjection, ...]:
-
+        """
+        Строит проекции из записей камер и наблюдений старого JSON-формата.
+        Каждой проекции соответствует одна ветвь main.
+        """
         cameras_data = data["cameras"]
         vessels_data = data["vessels_2d"]
 
@@ -87,6 +96,9 @@ class SceneLoader:
 
     @staticmethod
     def _build_camera(data: dict[str, Any]) -> Camera:
+        """
+        Создает Camera из матриц K, R и вектора t; при наличии P проверяет согласованность.
+        """
         camera = Camera(
             K=np.asarray(data["K"], dtype=np.float64),
             R=np.asarray(data["R"], dtype=np.float64),
@@ -111,7 +123,10 @@ class SceneLoader:
         data: dict[str, Any],
         branch_id: str,
     ) -> VesselBranch2D:
-
+        """
+        Создает ветвь из points и необязательных dist_left, dist_right.
+        Параметры t задаются равномерной сеткой [0,1].
+        """
         points = np.asarray(
             data["points"],
             dtype=np.float64,

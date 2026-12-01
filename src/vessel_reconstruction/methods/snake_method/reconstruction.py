@@ -1,11 +1,14 @@
+import warnings
+
 import numpy as np
 
 from ...domain.centerline_3d import Centerline3D
 from ...domain.reconstructed_branch import ReconstructedBranch
 from ...domain.reconstruction_result import (
-    ReconstructionResult,
     ReconstructedVesselTree,
+    ReconstructionResult,
 )
+from ...domain.vessel_projection import VesselProjection
 from ...domain.vessel_scene import VesselScene
 from .correspondences import SnakeCorrespondences
 from .optimizer import LBFGSBSnakeOptimizer
@@ -15,13 +18,20 @@ from .snake_initializer import SnakeInitializer
 
 class SnakeReconstruction:
     """
-    Конвейер восстановления центролинии активного контура (3D-snake) по заданным опорным соответствиям.
+    Конвейер независимого восстановления центролиний (3D-snake) по опорным соответствиям.
 
     Attributes:
         method_id: snake.
-
-    Notes:
-        Настройки инициализатора, энергии и решателя пока фиксированы внутри reconstruct
+        alpha: вес равномерности длин сегментов.
+        beta: вес гладкости кривой.
+        gamma: вес ошибки репроекции.
+        num_snaxels: число точек активной кривой.
+        maxfun: лимит вычислений энергии.
+        ftol: допуск относительного изменения энергии.
+        gtol: допуск нормы проецированного градиента.
+        eps: шаг численного дифференцирования.
+        maxls: максимум шагов линейного поиска на итерацию.
+        maxiter: максимум итераций оптимизатора.
     """
 
     method_id = "snake"
@@ -51,7 +61,7 @@ class SnakeReconstruction:
 
     def _prepare_input_data(
         self, scene: VesselScene, correspondences: SnakeCorrespondences
-    ):
+    ) -> tuple[VesselProjection, ...]:
         """
         Проверяет сцену и выбирает проекции, для которых есть соответствия.
 
@@ -66,9 +76,7 @@ class SnakeReconstruction:
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
-            raise ValueError(
-                "There is not enough projections in scene, Requires at least 2 projections"
-            )
+            raise ValueError("Scene must contain at least two projections")
 
         if not isinstance(correspondences, SnakeCorrespondences):
             raise TypeError("correspondences must be SnakeCorrespondences")
@@ -81,8 +89,6 @@ class SnakeReconstruction:
         if len(requested_projection_ids) < 2:
             raise ValueError("At least two selected projections are required")
 
-        # TODO: make function to select avalible projections
-        # selected_projections = self._get_avaliable_projections(scene, correspondences)
         selected_projections = tuple(
             projection
             for projection in scene.projections
@@ -94,7 +100,7 @@ class SnakeReconstruction:
         missing_ids = requested_projection_ids - selected_ids
 
         if missing_ids:
-            raise ValueError(f"founded unknown projections IDs: {sorted(missing_ids)}")
+            raise ValueError(f"Unknown projection IDs: {sorted(missing_ids)}")
 
         if len(selected_projections) < 2:
             raise ValueError("At least two selected projections are required")
@@ -112,19 +118,23 @@ class SnakeReconstruction:
         return selected_projections
 
     def _validate_scene(self, scene: VesselScene):
+        """
+        Проверяет тип сцены и наличие минимум двух проекций.
+        """
         if not isinstance(scene, VesselScene):
             raise TypeError("scene must be VesselScene")
 
         if scene.get_projections_count() < 2:
-            raise ValueError(
-                "There is not enough projections in scene, Requires at least 2 projections"
-            )
+            raise ValueError("Scene must contain at least two projections")
 
     def _validate_correspondences(
         self,
         branch_ids: tuple[str, ...],
         correspondences_by_branch: dict[str, SnakeCorrespondences],
     ):
+        """
+        Проверяет наличие опор для каждой ветви и совпадение ключей словаря с ID ветвей.
+        """
         for branch_id in branch_ids:
             correspondences = correspondences_by_branch.get(branch_id)
 
@@ -154,6 +164,10 @@ class SnakeReconstruction:
         Returns:
             ReconstructionResult с восстановленными ветвями
             без сечений и mesh
+
+        Notes:
+            Ветви восстанавливаются независимо; топология не восстанавливается.
+            При исключении для одной ветви реконструкция прерывается.
         """
         self._validate_scene(scene)
 
@@ -182,14 +196,20 @@ class SnakeReconstruction:
         self, scene: VesselScene, correspondences: SnakeCorrespondences
     ) -> ReconstructedBranch:
         """
-        Выполняет полный конвеер реконструкции. Инициализирукт активную кривую, минимизирует энергию и упаковать центролинию.
+        Инициализирует активную кривую заданной ветви, минимизирует энергию
+        и возвращает восстановленную центролинию.
 
         Args:
-            scene: входная сцена VesselScene
-            correspondences: заранее заданные опоры одной ветви
+            scene: входная сцена VesselScene.
+            correspondences: заранее заданные опоры одной ветви.
 
         Returns:
-            ReconstructedBranch без сечений и mesh
+            ReconstructedBranch без сечений и mesh.
+
+        Notes:
+            Начальная и конечная точки активной кривой фиксированы.
+            При несходимости генерируется RuntimeWarning; полученная
+            геометрия возвращается, если проходит валидацию.
         """
         selected_projections = self._prepare_input_data(scene, correspondences)
 
@@ -225,9 +245,7 @@ class SnakeReconstruction:
         ):
             raise TypeError("Optimizer must return a result with points()")
 
-        if not optimization_result.succes:
-            import warnings
-
+        if not optimization_result.success:
             warnings.warn(
                 f"Snake optimization for branch {branch_id!r} "
                 f"did not converge: "
@@ -236,21 +254,20 @@ class SnakeReconstruction:
                 stacklevel=2,
             )
 
-        optimized_poins = optimization_result.points()
+        optimized_points = optimization_result.points()
 
         if (
-            optimized_poins.ndim != 2
-            or optimized_poins.shape[1] != 3
-            or len(optimized_poins) < 3
-            or not np.all(np.isfinite(optimized_poins))
+            optimized_points.ndim != 2
+            or optimized_points.shape[1] != 3
+            or len(optimized_points) < 3
+            or not np.all(np.isfinite(optimized_points))
         ):
             raise ValueError("Optimizer returned an invalid (N, 3) centerline")
 
         reconstructed_branch = ReconstructedBranch(
             branch_id=branch_id,
-            centerline=Centerline3D(points=optimized_poins),
+            centerline=Centerline3D(points=optimized_points),
             cross_sections=None,
-            # VesselMesh=None,
         )
 
         return reconstructed_branch

@@ -8,7 +8,7 @@ from .vessel_mesh import VesselMesh
 @dataclass(frozen=True)
 class ReconstructedBranch:
     """
-    Результат реконструкции одной ветви. Задание поверхности необязательно.
+    Результат реконструкции одной ветви. Сечения и поверхность необязательны.
 
     Attributes:
         branch_id: ID ветви
@@ -23,8 +23,8 @@ class ReconstructedBranch:
     mesh: VesselMesh | None = None
 
     def __post_init__(self):
-        if self.branch_id.strip() == "" or self.branch_id is None:
-            raise ValueError("Branch ID (.branch_id) can't be empty")
+        if not isinstance(self.branch_id, str) or not self.branch_id.strip():
+            raise ValueError("branch_id must be a non-empty string")
 
         if not isinstance(self.centerline, Centerline3D):
             raise TypeError("centerline must be Centerline3D object")

@@ -16,7 +16,7 @@ class CurvePoint2D:
     Точка параметрически заданной кривой, позволяет опционально сохранить расстояние до стенок
 
     Attributes:
-        coords: координата пикселя (u,v)
+        coords: координаты пикселя (u,v), массив (2,)
         t: параметр точки
         dist_left: расстояние до левой стенки в пикселях или None
         dist_right: расстояние до правой стенки в пикселях или None.
@@ -31,7 +31,7 @@ class CurvePoint2D:
 @dataclass(frozen=True)
 class Line2D:
     """
-    Прямая A*u+B*v+C=0 с еденичным вектором нормали.
+    Прямая A*u+B*v+C=0 с единичным вектором нормали.
 
     Attributes:
         A: коэффициент u
@@ -75,7 +75,7 @@ class Line2D:
         return cls(float(line[0]), float(line[1]), float(line[2]))
 
     @classmethod
-    def find_from_points(cls, point1: npt.ArrayLike, point2: np.ArrayLike) -> Line2D:
+    def find_from_points(cls, point1: npt.ArrayLike, point2: npt.ArrayLike) -> Line2D:
         """
         Строит прямую из двух заданных точек.
 
@@ -125,11 +125,15 @@ class SplineCenterline2D:
         branch: исходная ветвь
         points: центролиния исходной ветви
         num_points: число точек
-        t_values: параметры узлов (или равномерная сетка [0,1])
+        t_values: параметры узлов, нормализованные в [0,1], или равномерная сетка
         spline_u: интерполятор u(t)
         spline_v: интерполятор v(t)
         spline_dist_left: интерполятор расстояний до левой стенки d_left(t)
         spline_dist_right: интерполятор расстояний до правой стенки d_right(t)
+
+    Notes:
+        Отсутствующие расстояния до стенок заменяются нулями.
+        Нули в этом случае не являются измеренными расстояниями.
     """
 
     def __init__(self, branch: VesselBranch2D) -> None:
@@ -141,7 +145,10 @@ class SplineCenterline2D:
         if self.branch.t_values is None:
             self.t_values = np.linspace(0.0, 1.0, self.num_points)
         else:
-            self.t_values = self.branch.t_values
+            t_values = self.branch.t_values
+
+            # normalize an arbitary parameters t to [0, 1]
+            self.t_values = (t_values - t_values[0]) / (t_values[-1] - t_values[0])
 
         self.spline_u = CubicSpline(self.t_values, self.points[:, 0])
         self.spline_v = CubicSpline(self.t_values, self.points[:, 1])
@@ -162,7 +169,7 @@ class SplineCenterline2D:
 
     def calculate_at_t(self, t: float) -> CurvePoint2D:
         """
-        Вычисляет координату прямой при заданном парметре t.
+        Вычисляет точку кривой при заданном параметре t.
 
         Args:
             t: параметр точки на кривой
@@ -196,6 +203,9 @@ class SplineCenterline2D:
 
         Returns:
             scipy.RootResults если корень найден иначе None.
+
+        Notes:
+            Метод Брента применяется при смене знака или нуле на границе интервала.
         """
 
         def optimization_function(t: float) -> float:
@@ -224,6 +234,11 @@ class SplineCenterline2D:
 
         Returns:
             Список CurvePoint2D по возрастанию t. None если корни не найдены
+
+        Notes:
+            Поиск основан на узлах сплайна и интервалах смены знака.
+            Касательные пересечения и некоторые кратные пересечения
+            внутри одного интервала могут пропускаться.
         """
         A, B, C = line.get_parameters()
 
@@ -281,14 +296,18 @@ class SplineCenterline2D:
         self, pixel_point: npt.ArrayLike, num_samples: int = 100
     ) -> float:
         """
-        Приближенный поиск близжайшей точки сплайна.
+        Приближенно определяет параметр ближайшей точки сплайна
+        путем перебора равномерной сетки параметров t.
 
         Args:
-            pixel_point: координаты целевого пикселя (2,)
-            num_samples: число точек сетки для параметра t
+            pixel_point: координаты целевой точки (2,).
+            num_samples: количество проверяемых значений t.
 
         Returns:
-            Наилучший найденный параметр t
+            Параметр t ближайшей из проверенных точек.
+
+        Notes:
+            Непрерывная минимизация расстояния не выполняется.
         """
         t_steps = np.linspace(0.0, 1.0, num_samples)
         points_2d = np.array([self.calculate_at_t(t).coords for t in t_steps])

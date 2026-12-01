@@ -26,15 +26,13 @@ class VesselScene:
     )
 
     def __post_init__(self):
-        # Check scne id
         if not isinstance(self.scene_id, str) or not self.scene_id.strip():
             raise ValueError("scene_id must be a non-empty string")
 
-        # check projections
         projections = tuple(self.projections)
 
         if not projections:
-            raise ValueError("Scene ust contain projections")
+            raise ValueError("Scene must contain projections")
 
         if not all(
             isinstance(projection, VesselProjection) for projection in projections
@@ -52,6 +50,13 @@ class VesselScene:
         return len(self.projections)
 
     def get_branch_ids(self) -> tuple[str, ...]:
+        """
+        Возвращает отсортированные уникальные ID всех ветвей,
+        наблюдаемых хотя бы на одной проекции.
+
+        Returns:
+            Кортеж идентификаторов ветвей.
+        """
         return tuple(
             sorted(
                 {
@@ -65,6 +70,16 @@ class VesselScene:
     def get_projections_for_branch(
         self, branch_id: str
     ) -> tuple[VesselProjection, ...]:
+        """
+        Выбирает проекции, содержащие заданную ветвь.
+
+        Args:
+            branch_id: ID искомой ветви.
+
+        Returns:
+            Кортеж проекций в порядке исходной сцены.
+            Пустой кортеж, если ветвь не наблюдается.
+        """
         return tuple(
             projection
             for projection in self.projections
@@ -72,6 +87,22 @@ class VesselScene:
         )
 
     def create_branch_scene(self, branch_id: str) -> "VesselScene":
+        """
+        Создает сцену из проекций, содержащих заданную ветвь.
+
+        Args:
+            branch_id: ID выбранной ветви.
+
+        Returns:
+            VesselScene с выбранными проекциями.
+
+        Raises:
+            ValueError: ветвь отсутствует на всех проекциях.
+
+        Notes:
+            Остальные ветви внутри проекций сохраняются.
+            Порядок проекций не меняется.
+        """
         available_projections = self.get_projections_for_branch(branch_id)
 
         return VesselScene(

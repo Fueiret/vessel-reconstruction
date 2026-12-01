@@ -14,8 +14,11 @@ class Camera:
 
     Attributes:
         K: матрица внутренних параметров (3,3), фокусные расстояния и главная точка в пикселях
-        R: матрица вращения
-        t: вектор (3,) паралельного переноса центра камеры, в мировых координатах
+        R: матрица вращения (3,3) из мировой системы координат в систему камеры
+        t: вектор переноса (3,) в преобразовании X_cam = R @ X_world + t
+
+    Notes:
+        Центр камеры в мировых координатах: C = -R.T @ t.
     """
 
     K: np.ndarray
@@ -24,7 +27,7 @@ class Camera:
 
     def __post_init__(self):
         """
-        Проверяет и сохраняет независимые копии матриц внутренних параметров и врацения, а также векторра переноса.
+        Проверяет и сохраняет независимые копии матриц внутренних параметров и вращения, а также вектора переноса.
         K, R, t доступны только для чтения.
         """
         K = self._prepare_intrinsics()
@@ -71,7 +74,7 @@ class Camera:
         Проверка матрицы вращения R.
 
         Returns:
-            Матрицы (3, 3) float64, доступная только для чтения.
+            Матрица (3, 3) float64, доступная только для чтения.
         """
         R = np.array(self.R, dtype=np.float64, copy=True)
 
@@ -131,15 +134,11 @@ class Camera:
             Вектор (точку) (3,) float64.
         """
         # R @ C + t = 0 => C = -R.T @ t.
-        # _, _, Vh = np.linalg.svd(self.P)
-        # center_homo = Vh[-1, :]
-        # center = center_homo[:3] / center_homo[3]
-        # return center
         return -self.R.T @ self.t
 
     def project(self, point: npt.ArrayLike) -> npt.NDArray[np.float64]:
         """
-        Проецирует точку из глобальной системы координат в систему координат камеры.
+        Проецирует точку из мировой системы координат на изображение.
 
         Args:
             point: точка в глобальной системе координат. (point in R^3).
@@ -153,7 +152,7 @@ class Camera:
             raise ValueError("Point must have shape (3,)")
 
         if not np.all(np.isfinite(point)):
-            raise ValueError("point contains infinite coponents")
+            raise ValueError("point contains infinite components")
 
         # Однородные координаты точки point
         point_homo = np.array([point[0], point[1], point[2], 1.0])
@@ -163,12 +162,11 @@ class Camera:
 
         if point_projection[2] <= 1e-10 or not np.isfinite(point_projection[2]):
             raise ValueError(
-                "Point have zero or nwgative depth or incorrect projection"
+                "Point have zero or negative depth or incorrect projection"
             )
         u = point_projection[0] / point_projection[2]
         v = point_projection[1] / point_projection[2]
 
-        # Резцльтат проeктивного деления. на z.
         result = np.array([u, v])
         if not np.all(np.isfinite(result)):
             raise ValueError("Projection produced infinite component(s)")
@@ -183,10 +181,9 @@ class Camera:
             point_2d: координаты пикселя (2,) на изображении.
 
         Returns:
-            Объект класса Ray3D - луч, с началом в центре камеры.
+            Объект класса Ray3D в мировой системе координат, с началом в центре камеры.
         """
         point = np.asarray(point_2d, dtype=np.float64)
-        ray_direction = None
 
         if point.shape != (2,):
             raise ValueError("point_2d must have shape (2,)")
@@ -197,14 +194,16 @@ class Camera:
         u, v = point[0], point[1]
         point_homo = np.array([u, v, 1.0])
 
-        P_pseudo_inv = np.linalg.pinv(self.P)
-        point_3d = P_pseudo_inv @ point_homo
+        ray_direction = self.R.T @ np.linalg.solve(self.K, point_homo)
 
-        if abs(point_3d[3]) < 1e-9:
-            ray_direction = point_3d[:3]
-        else:
-            omega = point_3d[3]
-            ray_direction = point_3d[:3] / omega - self.center
+        # P_pseudo_inv = np.linalg.pinv(self.P)
+        # point_3d = P_pseudo_inv @ point_homo
+        #
+        # if abs(point_3d[3]) < 1e-9:
+        #     ray_direction = point_3d[:3]
+        # else:
+        #     omega = point_3d[3]
+        #     ray_direction = point_3d[:3] / omega - self.center
 
         norm = np.linalg.norm(ray_direction)
         if not np.isfinite(norm) or norm < 1e-9:
@@ -218,7 +217,7 @@ class Camera:
         self, point_2d: npt.ArrayLike, depth_mm: float
     ) -> npt.NDArray[np.float64]:
         """
-        Восстанавливает точку в глобальной системе координат по координатам пикселя и глубине (расстоянию до центра камеры).
+        Восстанавливает точку в глобальной системе координат по координатам пикселя и заданной осевой глубине.
 
         Args:
             point_2d: координаты пикселя (2,)

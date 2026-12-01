@@ -20,10 +20,13 @@ class VesselGeometry2D:
     )
 
     def __post_init__(self):
-        if self.branches is None or not self.branches:
-            raise ValueError("Branches list can be empty or Nan")
+        if self.branches is None:
+            raise ValueError("branches must not be None")
 
         branches = tuple(self.branches)
+
+        if not branches:
+            raise ValueError("branches must not be empty")
 
         if not all(isinstance(b, VesselBranch2D) for b in branches):
             raise TypeError("All branches must be VesselBranch2D")
@@ -39,7 +42,7 @@ class VesselGeometry2D:
         Args:
             branch_id: ID ветви.
         Returns:
-            VesselBranch2D  если найено, None иначе
+            VesselBranch2D  если найдено, None иначе
         """
         for branch in self.branches:
             if branch.branch_id == branch_id:

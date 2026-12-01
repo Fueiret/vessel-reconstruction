@@ -3,12 +3,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-# TODO: ОПРЕДЕЛИТЬ ОТДЕЛЬНО ПОЗЖЕ
-# DEFINE LATER
-
-# LEFT_BOUNDARY = 0.0
-# RIGHT_BOUNDARY = 1.0
-
 
 @dataclass(frozen=True)
 class CArmParameters:
@@ -19,14 +13,16 @@ class CArmParameters:
         primary_angle_deg: первичный угол в градусах
         secondary_angle_deg: вторичный угол в градусах
 
-        sid_mm: расстояние от источника до детекора в мм
+        sid_mm: расстояние от источника до детектора в мм
         sod_mm: расстояние от источника до объекта в мм
 
         pixel_spacing_mm: шаг пикселя в мм по двум осям
         image_size: размер изображения в пикселях
 
         principal_point_px: опциональная главная точка с координатами [u, v] в пикселях.
-            Порядок компонент шага и размер пока не определен
+
+    Notes:
+        Порядок компонент pixel_spacing_mm и image_size пока не определен.
     """
 
     primary_angle_deg: float
@@ -54,16 +50,4 @@ class CArmParameters:
         ):
             raise ValueError("Secondary angle must be finite")
 
-        # TODO: определить  допустимый диапозон углов, проверять конечность SID и SOD и проверять шаг пикселя в мм
-
-        # if (
-        #     self.primary_angle_deg < LEFT_BOUNDARY
-        #     or self.primary_angle_deg > RIGHT_BOUNDARY
-        # ):
-        #     raise ValueError("Primary angle is incorrect")
-        #
-        # if (
-        #     self.secondary_angle_deg < LEFT_BOUNDARY
-        #     or self.secondary_angle_deg > RIGHT_BOUNDARY
-        # ):
-        #     raise ValueError("Secondary angle is incorrect")
+        # TODO: определить  допустимый диапазон углов, проверять конечность SID и SOD и проверять шаг пикселя в мм

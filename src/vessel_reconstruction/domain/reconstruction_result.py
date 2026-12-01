@@ -22,11 +22,15 @@ class VesselTopology3D:
 @dataclass(frozen=True)
 class ReconstructedVesselTree:
     """
-    Контейнер ветвей и топологии реконструированного дерева.
+    Контейнер для хранения независимо восстановленных ветвей.
 
     Attributes:
-        branches: непустая последовательность ветвей ReconstructedBranch
-        topology: объект класса VesselTopology3D
+        branches: непустая последовательность ReconstructedBranch.
+        topology: топология сосудистого дерева или None.
+
+    Notes:
+        Наличие нескольких ветвей не гарантирует их связность.
+        Топология дерева пока не восстанавливается.
     """
 
     branches: (
@@ -38,10 +42,24 @@ class ReconstructedVesselTree:
     topology: VesselTopology3D | None
 
     def __post_init__(self):
+        if self.branches is None:
+            raise ValueError("branches must not be None")
+
         branches = tuple(self.branches)
 
         if not branches:
-            raise ValueError("branches list is empty or Nan")
+            raise ValueError("branches must not be empty")
+
+        if not all(isinstance(branch, ReconstructedBranch) for branch in branches):
+            raise TypeError("All branches must be ReconstructedBranch")
+
+        if len({branch.branch_id for branch in branches}) != len(branches):
+            raise ValueError("Branch IDs must be unique")
+
+        if self.topology is not None and not isinstance(
+            self.topology, VesselTopology3D
+        ):
+            raise TypeError("Invalid topology type")
 
         object.__setattr__(self, "branches", branches)
 
@@ -55,8 +73,8 @@ class ReconstructionResult:
         scene_id: ID исходной сцены
         method_id: ID алгоритма
         geometry: ветвь или дерево
-        diagnostic: диагностика работы метода, может хранить дополнительные параметры,
-            например извитости и кривизны сосуда, а также метрики точности восстановления.
+        diagnostic: необязательные диагностические данные.
+            В текущей реализации зарезервированное поле.
     """
 
     scene_id: str
@@ -65,11 +83,11 @@ class ReconstructionResult:
     diagnostic: ReconstructionDiagnostic | None = None
 
     def __post_init__(self):
-        if self.scene_id is None or self.scene_id.strip() == "":
-            raise ValueError("Scene ID (.scene_id) can't be empty")
+        if not isinstance(self.scene_id, str) or not self.scene_id.strip():
+            raise ValueError("scene_id must be a non-empty string")
 
-        if self.method_id.strip() == "" or self.method_id is None:
-            raise ValueError("Scene ID (.method_id) can't be empty")
+        if not isinstance(self.method_id, str) or not self.method_id.strip():
+            raise ValueError("method_id must be a non-empty string")
 
         if not isinstance(
             self.geometry, (ReconstructedBranch, ReconstructedVesselTree)

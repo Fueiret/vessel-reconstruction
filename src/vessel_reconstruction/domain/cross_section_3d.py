@@ -14,7 +14,8 @@ class CrossSection3D:
         t_value: конечный параметр положения сечения вдоль ветви
         center_point: центр (3,). Точка на центролинии
         contour_points: упорядоченные вершины контура (M,3), M>=3.
-                        Замкнутость и то что все точки лежат на одной плоскости не проверяются.
+                        Порядок соответствует обходу контура. Замкнутость и
+                        принадлежность одной плоскости не проверяются.
     """
 
     t_value: float
@@ -50,7 +51,7 @@ class CrossSection3D:
 
         # Check t value
         if math.isinf(self.t_value) or not np.isfinite(self.t_value):
-            raise ValueError("t value ust be finite")
+            raise ValueError("t_value must be finite")
 
         contour_points.setflags(write=False)
         object.__setattr__(self, "contour_points", contour_points)
@@ -62,8 +63,8 @@ class CrossSectionsSet:
     Упорядоченная последовательность поперечных сечений CrossSection3D.
 
     Attributes:
-        sections: коллекция CrossSection3D,которая позже преобразуется в tuple
-        параметры t строго возрастают, пустая коллекция допустима.
+        sections: коллекция CrossSection3D, преобразуемая в tuple.
+            Параметры t строго возрастают; пустая коллекция допустима.
     """
 
     sections: (
@@ -72,20 +73,12 @@ class CrossSectionsSet:
 
     def __post_init__(self):
         """
-        Проверка типа каждого сечения и порядка парметров t.
+        Проверка типа каждого сечения и порядка параметров t.
         """
         sections = tuple(self.sections)
 
         if not all(isinstance(section, CrossSection3D) for section in sections):
             raise ValueError("All sections must be instance CrossSection3D")
-
-        # # нужно ли проверять уникальность центров?
-        # if len(np.unique((section.center_point for section in sections))) != len(
-        #     sections
-        # ):
-        #     raise ValueError(
-        #         "Sections array (sactions) contains repeating sections [CrossSection3D] (t value (.t_value) or center point (.center_point)"
-        #     )
 
         t_values = np.array([section.t_value for section in sections], dtype=np.float64)
 

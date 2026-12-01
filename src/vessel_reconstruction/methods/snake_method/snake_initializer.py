@@ -31,9 +31,6 @@ class SnakeInitializer:
         if self.num_snaxels < 3:
             raise ValueError("num_snaxels must be >= 3 for L-BFGS-B")
 
-        if self.num_snaxels < 2:
-            raise ValueError("num_snaxels must be at least 2")
-
     def initialize(
         self,
         scene: VesselScene,
@@ -57,11 +54,11 @@ class SnakeInitializer:
         if not isinstance(correspondences, SnakeCorrespondences):
             raise TypeError("correspondences must be SnakeCorrespondences")
 
-        selectred_ids = [p.projection_id for p in selected_projections]
-        if len(selectred_ids) < 2:
+        selected_ids = [p.projection_id for p in selected_projections]
+        if len(selected_ids) < 2:
             raise ValueError("At least two cameras are required")
 
-        if len(selectred_ids) != len(set(selectred_ids)):
+        if len(selected_ids) != len(set(selected_ids)):
             raise ValueError("Duplicate projection IDs in scene")
 
         # triangulate corresponding points
@@ -80,7 +77,7 @@ class SnakeInitializer:
 
             if triangulated is None:
                 raise ValueError(
-                    f"Triangulation failed for anchor #{i}; projection IDs: {selectred_ids!r}"
+                    f"Triangulation failed for anchor #{i}; projection IDs: {selected_ids!r}"
                 )
 
             triangulated = np.asarray(triangulated, dtype=np.float64)
@@ -158,7 +155,10 @@ class SnakeInitializer:
 
             direction = direction / norm
 
+            # Ортогональная проекция на плоскость, перпендикулярную лучу.
+
             projection = identity - np.outer(direction, direction)
+            # Нормальная система минимизации квадратов расстояний до прямых наблюдения.
             A += projection
             b += projection @ origin
             valid_camera_count += 1
@@ -188,6 +188,10 @@ class SnakeInitializer:
 
         Returns:
             Массив (num_points,3)
+
+        Notes:
+            Передискретизация выполняется по накопленной длине полилинии.
+            Начальная и конечная точки сохраняются.
         """
         points = np.asarray(points, dtype=np.float64)
 

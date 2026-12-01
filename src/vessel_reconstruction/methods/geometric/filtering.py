@@ -37,6 +37,11 @@ class RANSACFilter:
 
         Returns:
             Копия (N,C,2) с NaN
+
+        Notes:
+            Координаты фильтруются отдельно; выброс по любой координате
+            приводит к замене всего наблюдения на NaN. Опорная камера не фильтруется.
+            random_state=42 обеспечивает воспроизводимость RANSAC.
         """
         # Preserve legacy axis-by-axis windowed RANSAC algorithm and thresholds.
         filtered_data = correspondences.copy()

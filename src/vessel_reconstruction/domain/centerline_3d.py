@@ -10,9 +10,10 @@ class Centerline3D:
     Центролиния в мировой системе координат.
 
     Attributes:
-        points: конечные координаты (N,3), N>=2, одинаковыe соседниe точки не допускаются.
-        t_values: необязательные строго возрастающие параметры (N,), не обязательно в [0,1].
-            ?(правда ли необязательно [0,1])?
+        points: упорядоченный массив конечных координат (N,3), N>=2.
+            Совпадающие соседние точки не допускаются.
+        t_values: необязательные конечные строго возрастающие параметры (N,).
+            Параметры необязательно принадлежат интервалу [0,1].
     """
 
     points: npt.NDArray[np.float64]
@@ -21,9 +22,8 @@ class Centerline3D:
     def __post_init__(self):
         points = np.array(self.points, dtype=np.float64, copy=True)
 
-        # check points arrray
         if points.ndim != 2 or points.shape[1] != 3:
-            raise ValueError("Uncorrect points array shape. It must have shape (N, 3)")
+            raise ValueError("Incorrect points array shape. It must have shape (N, 3)")
 
         if len(points) < 2:
             raise ValueError("line must have 2 points at least")
@@ -32,12 +32,11 @@ class Centerline3D:
             raise ValueError("points must contain only finite components")
 
         if np.any(np.all(np.diff(points, axis=0) == 0, axis=1)):
-            raise ValueError("Ccenterline points must be distinct")
+            raise ValueError("Centerline points must be distinct")
 
         points.setflags(write=False)
         object.__setattr__(self, "points", points)
 
-        # check t_values array
         if self.t_values is not None:
             t = np.array(self.t_values, dtype=np.float64, copy=True)
 
