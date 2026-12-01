@@ -50,7 +50,7 @@ class BasePointMatcher(ABC):
             Ожидается (N,C,2) с NaN для пропусков
         """
 
-    def _find_matching_points_condidats(
+    def _find_matching_points_candidates(
         self, main_point: CurvePoint2D, F: np.ndarray, centerline: SplineCenterline2D
     ) -> list[CurvePoint2D] | None:
         """
@@ -145,7 +145,7 @@ class GreedyMatcher(BasePointMatcher):
             for idx in remaining_cam_indices:
                 F = self.F_tensor[0, idx]
                 centerline = self.centerlines[idx]
-                candidates = self._find_matching_points_condidats(
+                candidates = self._find_matching_points_candidats(
                     main_point, F, centerline
                 )
                 # # for test
@@ -228,12 +228,12 @@ class CrossValidationMatcher(BasePointMatcher):
         """
         FORWARD = t_end > t_start
 
-        best_cond_points = {}
+        best_candidate_points = {}
 
         # перебираем все побочные камеры
         for curr_cam_idx, candidates in all_candidates.items():
             if not candidates:
-                best_cond_points[curr_cam_idx] = None
+                best_candidate_points[curr_cam_idx] = None
                 continue
 
             # история curr камеры
@@ -241,7 +241,7 @@ class CrossValidationMatcher(BasePointMatcher):
 
             # если ее нет, берем начальную точку
             if last_valid_candidate is None or last_valid_candidate.t is None:
-                best_cond_points[curr_cam_idx] = self._get_initial_point(
+                best_candidate_points[curr_cam_idx] = self._get_initial_point(
                     candidates, FORWARD
                 )
 
@@ -300,9 +300,9 @@ class CrossValidationMatcher(BasePointMatcher):
             if best_candidate is None and last_t is not None:
                 best_candidate = self._get_fallback_point(candidates, last_t, FORWARD)
 
-            best_cond_points[curr_cam_idx] = best_candidate
+            best_candidate_points[curr_cam_idx] = best_candidate
 
-        return best_cond_points
+        return best_candidate_points
 
     def _get_initial_point(self, candidates: list[CurvePoint2D], FORWARD: bool = True):
         """
@@ -353,7 +353,7 @@ class CrossValidationMatcher(BasePointMatcher):
         Returns:
             Скаляр main_dist + average_cross_err + penalty
         """
-        cross_heometry_err = 0.0
+        cross_geometry_err = 0.0
         valid_cross_cameras = 0
 
         for other_cam_idx, valid_point in last_valid_points.items():
@@ -376,11 +376,11 @@ class CrossValidationMatcher(BasePointMatcher):
                 np.linalg.norm(valid_point.coords - p.coords)
                 for p in cross_intersect_points
             )
-            cross_heometry_err += cross_dist
+            cross_geometry_err += cross_dist
             valid_cross_cameras += 1
 
         average_cross_err = (
-            (cross_heometry_err / valid_cross_cameras)
+            (cross_geometry_err / valid_cross_cameras)
             if valid_cross_cameras > 0
             else 0.0
         )
@@ -472,11 +472,11 @@ class CrossValidationMatcher(BasePointMatcher):
             for idx in remaining:
                 F = self.F_tensor[main_cam_idx, idx]
                 centerline = other_centerlines[idx]
-                condidate_points = self._find_matching_points_condidats(
+                candidate_points = self._find_matching_points_candidats(
                     main_point, F, centerline
                 )
                 all_candidates[idx] = (
-                    condidate_points if condidate_points is not None else []
+                    candidate_points if candidate_points is not None else []
                 )
 
             chosen_points_dict = self._choose_best_candidates(

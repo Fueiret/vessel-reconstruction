@@ -1,7 +1,10 @@
 import numpy as np
 
 from ...domain.reconstructed_branch import Centerline3D, ReconstructedBranch
-from ...domain.reconstruction_result import ReconstructionResult
+from ...domain.reconstruction_result import (
+    ReconstructionResult,
+    ReconstructedVesselTree,
+)
 from ...domain.vessel_scene import VesselScene
 from ...geometry.curves import SplineCenterline2D
 from .cross_section_builder import VesselCrossSectionBuilder
@@ -181,13 +184,46 @@ class GeometricReconstruction:
         """
         self._validate_scene(scene)
 
-        selected_branch_id = self._select_branch_id(scene)
+        branch_ids = scene.get_branch_ids()
 
-        correspondences = self.find_corresponding_points(scene, selected_branch_id)
+        reconstructed_branches = tuple(
+            self.reconstruct_branch(scene, branch_id) for branch_id in branch_ids
+        )
 
-        correspondences = self.filter_centerline_points(correspondences, scene)
+        result = ReconstructionResult(
+            scene_id=scene.scene_id,
+            method_id=self.method_id,
+            geometry=ReconstructedVesselTree(
+                branches=reconstructed_branches,
+                topology=None,
+            ),
+        )
 
-        centerline_3d = self.reconstruct_centerline(correspondences, scene)
+        return result
+
+    def reconstruct_branch(
+        self, scene: VesselScene, branch_id: str
+    ) -> ReconstructedBranch:
+        """
+        Выполняет геометрическую реконструкцию одной ветви и упаковывает результат.
+
+        Args:
+            scene: входная сцена
+            branch_id: ID выбранной ветви
+
+        Returns:
+            ReconstructionResult выбранной ветви, опционально сечения и mesh
+        """
+        self._validate_scene(scene)
+
+        branch_scene = scene.create_branch_scene(branch_id)
+        self._validate_scene(branch_scene)
+
+        correspondences = self.find_corresponding_points(branch_scene, branch_id)
+
+        correspondences = self.filter_centerline_points(correspondences, branch_scene)
+
+        centerline_3d = self.reconstruct_centerline(correspondences, branch_scene)
 
         mesh = None
         cross_sections = None
@@ -197,21 +233,17 @@ class GeometricReconstruction:
                 num_segments=self.num_segments, alpha=self.alpha
             )
             cross_sections = builder.build_cross_sections(
-                centerline_3d, scene, selected_branch_id
+                centerline_3d, branch_scene, branch_id
             )
             mesh = VesselMeshReconstructor.create_tube_mesh(
                 cross_sections, close_caps=self.close_caps
             )
 
         branch = ReconstructedBranch(
-            branch_id=selected_branch_id,
+            branch_id=branch_id,
             centerline=centerline_3d,
             cross_sections=cross_sections,
             mesh=mesh,
         )
 
-        result = ReconstructionResult(
-            scene_id=scene.scene_id, method_id=self.method_id, geometry=branch
-        )
-
-        return result
+        return branch

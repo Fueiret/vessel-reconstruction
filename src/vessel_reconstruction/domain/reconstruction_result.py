@@ -35,7 +35,7 @@ class ReconstructedVesselTree:
         | npt.NDArray[ReconstructedBranch]
     )
 
-    topology: VesselTopology3D
+    topology: VesselTopology3D | None
 
     def __post_init__(self):
         branches = tuple(self.branches)

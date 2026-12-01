@@ -2,7 +2,10 @@ import numpy as np
 
 from ...domain.centerline_3d import Centerline3D
 from ...domain.reconstructed_branch import ReconstructedBranch
-from ...domain.reconstruction_result import ReconstructionResult
+from ...domain.reconstruction_result import (
+    ReconstructionResult,
+    ReconstructedVesselTree,
+)
 from ...domain.vessel_scene import VesselScene
 from .correspondences import SnakeCorrespondences
 from .optimizer import LBFGSBSnakeOptimizer
@@ -25,7 +28,26 @@ class SnakeReconstruction:
 
     def __init__(
         self,
-    ): ...
+        alpha: float = 0.1,
+        beta: float = 0.1,
+        gamma: float = 1.0,
+        num_snaxels: int = 100,
+        maxfun: int = 50_000,
+        ftol: float = 1e-6,
+        gtol: float = 1e-7,
+        eps: float = 1e-7,
+        maxls: int = 30,
+        maxiter: int = 300,
+    ):
+        self.alpha, self.beta, self.gamma = alpha, beta, gamma
+
+        self.num_snaxels = num_snaxels
+        self.maxfun = maxfun
+        self.ftol = ftol
+        self.gtol = gtol
+        self.eps = eps
+        self.maxls = maxls
+        self.maxiter = maxiter
 
     def _prepare_input_data(
         self, scene: VesselScene, correspondences: SnakeCorrespondences
@@ -89,9 +111,76 @@ class SnakeReconstruction:
 
         return selected_projections
 
+    def _validate_scene(self, scene: VesselScene):
+        if not isinstance(scene, VesselScene):
+            raise TypeError("scene must be VesselScene")
+
+        if scene.get_projections_count() < 2:
+            raise ValueError(
+                "There is not enough projections in scene, Requires at least 2 projections"
+            )
+
+    def _validate_correspondences(
+        self,
+        branch_ids: tuple[str, ...],
+        correspondences_by_branch: dict[str, SnakeCorrespondences],
+    ):
+        for branch_id in branch_ids:
+            correspondences = correspondences_by_branch.get(branch_id)
+
+            if correspondences is None:
+                raise ValueError(f"No correspondences for branch {branch_id!r}")
+
+            if not isinstance(correspondences, SnakeCorrespondences):
+                raise TypeError("Expected SnakeCorrespondences")
+
+            if correspondences.branch_id != branch_id:
+                raise ValueError("Branch IDs do not match")
+
     def reconstruct(
-        self, scene: VesselScene, correspondences: SnakeCorrespondences
+        self,
+        scene: VesselScene,
+        correspondences_by_branch: dict[str, SnakeCorrespondences],
     ) -> ReconstructionResult:
+        """
+        Выполняет последовательную реконструкцию всех ветвей
+        сосудистого дерева по заданным опорным соответствиям.
+
+        Args:
+            scene: входная сцена VesselScene
+            correspondences_by_branch: опорные соответствия
+                для каждой ветви по ее ID
+
+        Returns:
+            ReconstructionResult с восстановленными ветвями
+            без сечений и mesh
+        """
+        self._validate_scene(scene)
+
+        branch_ids = scene.get_branch_ids()
+
+        self._validate_correspondences(branch_ids, correspondences_by_branch)
+
+        reconstructed_branches = tuple(
+            self.reconstruct_branch(
+                scene,
+                correspondences_by_branch[branch_id],
+            )
+            for branch_id in branch_ids
+        )
+
+        return ReconstructionResult(
+            scene_id=scene.scene_id,
+            method_id=self.method_id,
+            geometry=ReconstructedVesselTree(
+                branches=reconstructed_branches,
+                topology=None,
+            ),
+        )
+
+    def reconstruct_branch(
+        self, scene: VesselScene, correspondences: SnakeCorrespondences
+    ) -> ReconstructedBranch:
         """
         Выполняет полный конвеер реконструкции. Инициализирукт активную кривую, минимизирует энергию и упаковать центролинию.
 
@@ -100,13 +189,13 @@ class SnakeReconstruction:
             correspondences: заранее заданные опоры одной ветви
 
         Returns:
-            ReconstructionResult без сечений и mesh
+            ReconstructedBranch без сечений и mesh
         """
         selected_projections = self._prepare_input_data(scene, correspondences)
 
         branch_id = correspondences.branch_id
 
-        initializer = SnakeInitializer(num_snaxels=100)
+        initializer = SnakeInitializer(num_snaxels=self.num_snaxels)
         initial_snake = initializer.initialize(
             scene, correspondences, selected_projections
         )
@@ -115,21 +204,37 @@ class SnakeReconstruction:
             scene=scene,
             branch_id=branch_id,
             selected_projections=selected_projections,
+            alpha=self.alpha,
+            beta=self.beta,
+            gamma=self.gamma,
         )
         optimizer = LBFGSBSnakeOptimizer(
-            maxfun=50000,
-            ftol=1e-6,
-            gtol=1e-7,
-            eps=1e-7,
-            maxls=30,
+            maxfun=self.maxfun,
+            ftol=self.ftol,
+            gtol=self.gtol,
+            eps=self.eps,
+            maxls=self.maxls,
         )
 
-        optimization_result = optimizer.minimize(initial_snake, energy, maxiter=300)
+        optimization_result = optimizer.minimize(
+            initial_snake, energy, maxiter=self.maxiter
+        )
 
         if optimization_result is None or not callable(
             getattr(optimization_result, "points", None)
         ):
             raise TypeError("Optimizer must return a result with points()")
+
+        if not optimization_result.succes:
+            import warnings
+
+            warnings.warn(
+                f"Snake optimization for branch {branch_id!r} "
+                f"did not converge: "
+                f"{optimization_result.scipy_result.message}",
+                RuntimeWarning,
+                stacklevel=2,
+            )
 
         optimized_poins = optimization_result.points()
 
@@ -148,10 +253,4 @@ class SnakeReconstruction:
             # VesselMesh=None,
         )
 
-        result = ReconstructionResult(
-            scene_id=scene.scene_id,
-            method_id=self.method_id,
-            geometry=reconstructed_branch,
-        )
-
-        return result
+        return reconstructed_branch

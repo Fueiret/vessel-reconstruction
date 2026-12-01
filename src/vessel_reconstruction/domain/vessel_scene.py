@@ -50,3 +50,32 @@ class VesselScene:
 
     def get_projections_count(self):
         return len(self.projections)
+
+    def get_branch_ids(self) -> tuple[str, ...]:
+        return tuple(
+            sorted(
+                {
+                    branch.branch_id
+                    for projection in self.projections
+                    for branch in projection.vessel_geometry_2d.branches
+                }
+            )
+        )
+
+    def get_projections_for_branch(
+        self, branch_id: str
+    ) -> tuple[VesselProjection, ...]:
+        return tuple(
+            projection
+            for projection in self.projections
+            if projection.vessel_geometry_2d.get_branch(branch_id) is not None
+        )
+
+    def create_branch_scene(self, branch_id: str) -> "VesselScene":
+        available_projections = self.get_projections_for_branch(branch_id)
+
+        return VesselScene(
+            scene_id=f"{branch_id} scene",
+            scene_metadata=self.scene_metadata,
+            projections=available_projections,
+        )
